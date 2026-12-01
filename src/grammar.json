@@ -9,81 +9,34 @@
         {
           "type": "REPEAT",
           "content": {
-            "type": "CHOICE",
+            "type": "SEQ",
             "members": [
               {
-                "type": "SEQ",
-                "members": [
-                  {
-                    "type": "SYMBOL",
-                    "name": "_statement"
-                  },
-                  {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "PATTERN",
-                        "value": "\\n"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": ";"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "\u0000"
-                      },
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "TOKEN",
-                          "content": {
-                            "type": "PATTERN",
-                            "value": "\\/\\*([^*\\n]|\\*+[^*/\\n])*\\**\\n([^*]|\\*+[^*/])*\\*+\\/"
-                          }
-                        },
-                        "named": true,
-                        "value": "comment"
-                      }
-                    ]
-                  }
-                ]
+                "type": "SYMBOL",
+                "name": "_source_file_item"
               },
               {
-                "type": "SEQ",
+                "type": "CHOICE",
                 "members": [
                   {
-                    "type": "SYMBOL",
-                    "name": "_top_level_declaration"
+                    "type": "PATTERN",
+                    "value": "\\n"
                   },
                   {
-                    "type": "CHOICE",
-                    "members": [
-                      {
+                    "type": "STRING",
+                    "value": ";"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "TOKEN",
+                      "content": {
                         "type": "PATTERN",
-                        "value": "\\n"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": ";"
-                      },
-                      {
-                        "type": "STRING",
-                        "value": "\u0000"
-                      },
-                      {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "TOKEN",
-                          "content": {
-                            "type": "PATTERN",
-                            "value": "\\/\\*([^*\\n]|\\*+[^*/\\n])*\\**\\n([^*]|\\*+[^*/])*\\*+\\/"
-                          }
-                        },
-                        "named": true,
-                        "value": "comment"
+                        "value": "\\/\\*([^*\\n]|\\*+[^*/\\n])*\\**\\n([^*]|\\*+[^*/])*\\*+\\/"
                       }
-                    ]
+                    },
+                    "named": true,
+                    "value": "comment"
                   }
                 ]
               }
@@ -95,12 +48,25 @@
           "members": [
             {
               "type": "SYMBOL",
-              "name": "_top_level_declaration"
+              "name": "_source_file_item"
             },
             {
               "type": "BLANK"
             }
           ]
+        }
+      ]
+    },
+    "_source_file_item": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_statement"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_top_level_declaration"
         }
       ]
     },
@@ -244,10 +210,6 @@
                             "value": ";"
                           },
                           {
-                            "type": "STRING",
-                            "value": "\u0000"
-                          },
-                          {
                             "type": "ALIAS",
                             "content": {
                               "type": "TOKEN",
@@ -281,10 +243,6 @@
                         {
                           "type": "STRING",
                           "value": ";"
-                        },
-                        {
-                          "type": "STRING",
-                          "value": "\u0000"
                         },
                         {
                           "type": "ALIAS",
@@ -383,10 +341,6 @@
                                     "value": ";"
                                   },
                                   {
-                                    "type": "STRING",
-                                    "value": "\u0000"
-                                  },
-                                  {
                                     "type": "ALIAS",
                                     "content": {
                                       "type": "TOKEN",
@@ -420,10 +374,6 @@
                                 {
                                   "type": "STRING",
                                   "value": ";"
-                                },
-                                {
-                                  "type": "STRING",
-                                  "value": "\u0000"
                                 },
                                 {
                                   "type": "ALIAS",
@@ -694,10 +644,6 @@
                             "value": ";"
                           },
                           {
-                            "type": "STRING",
-                            "value": "\u0000"
-                          },
-                          {
                             "type": "ALIAS",
                             "content": {
                               "type": "TOKEN",
@@ -731,10 +677,6 @@
                         {
                           "type": "STRING",
                           "value": ";"
-                        },
-                        {
-                          "type": "STRING",
-                          "value": "\u0000"
                         },
                         {
                           "type": "ALIAS",
@@ -1327,10 +1269,6 @@
                                     "value": ";"
                                   },
                                   {
-                                    "type": "STRING",
-                                    "value": "\u0000"
-                                  },
-                                  {
                                     "type": "ALIAS",
                                     "content": {
                                       "type": "TOKEN",
@@ -1373,10 +1311,6 @@
                                 {
                                   "type": "STRING",
                                   "value": ";"
-                                },
-                                {
-                                  "type": "STRING",
-                                  "value": "\u0000"
                                 },
                                 {
                                   "type": "ALIAS",
@@ -1848,10 +1782,6 @@
                             "value": ";"
                           },
                           {
-                            "type": "STRING",
-                            "value": "\u0000"
-                          },
-                          {
                             "type": "ALIAS",
                             "content": {
                               "type": "TOKEN",
@@ -1885,10 +1815,6 @@
                         {
                           "type": "STRING",
                           "value": ";"
-                        },
-                        {
-                          "type": "STRING",
-                          "value": "\u0000"
                         },
                         {
                           "type": "ALIAS",
@@ -2505,10 +2431,6 @@
                             "value": ";"
                           },
                           {
-                            "type": "STRING",
-                            "value": "\u0000"
-                          },
-                          {
                             "type": "ALIAS",
                             "content": {
                               "type": "TOKEN",
@@ -2542,10 +2464,6 @@
                         {
                           "type": "STRING",
                           "value": ";"
-                        },
-                        {
-                          "type": "STRING",
-                          "value": "\u0000"
                         },
                         {
                           "type": "ALIAS",
@@ -2918,10 +2836,6 @@
                 {
                   "type": "STRING",
                   "value": ";"
-                },
-                {
-                  "type": "STRING",
-                  "value": "\u0000"
                 },
                 {
                   "type": "ALIAS",
