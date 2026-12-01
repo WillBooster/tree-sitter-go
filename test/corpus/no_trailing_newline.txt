@@ -36,3 +36,20 @@ x := f(1)
         (identifier)
         (argument_list
           (int_literal))))))
+
+================================================================================
+Type alias ending in an identifier without a newline
+================================================================================
+
+package p
+
+type Alias = []int
+--------------------------------------------------------------------------------
+
+(source_file
+  (package_clause
+    (package_identifier))
+  (type_declaration
+    (type_alias
+      (type_identifier)
+      (slice_type (type_identifier)))))

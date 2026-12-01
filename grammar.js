@@ -27,7 +27,7 @@ const assignmentOperators = multiplicativeOperators.concat(additiveOperators).ma
 
 const newline = /\n/;
 const newlineComment = /\/\*([^*\n]|\*+[^*/\n])*\**\n([^*]|\*+[^*/])*\*+\//;
-const terminator = $ => choice(newline, ';', '\0', alias(token(newlineComment), $.comment));
+const terminator = $ => choice(newline, ';', alias(token(newlineComment), $.comment));
 
 const hexDigit = /[0-9a-fA-F]/;
 const octalDigit = /[0-7]/;
@@ -121,14 +121,11 @@ module.exports = grammar({
 
   rules: {
     source_file: $ => seq(
-      repeat(choice(
-        // Unlike a Go compiler, we accept statements at top-level to enable
-        // parsing of partial code snippets in documentation (see #63).
-        seq($._statement, terminator($)),
-        seq($._top_level_declaration, terminator($)),
-      )),
-      optional($._top_level_declaration),
+      repeat(seq($._source_file_item, terminator($))),
+      optional($._source_file_item),
     ),
+
+    _source_file_item: $ => choice($._statement, $._top_level_declaration),
 
     _top_level_declaration: $ => choice(
       $.package_clause,
