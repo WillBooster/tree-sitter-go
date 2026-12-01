@@ -5610,7 +5610,7 @@
     },
     "identifier": {
       "type": "PATTERN",
-      "value": "[_\\p{XID_Start}][_\\p{XID_Continue}]*"
+      "value": "[_\\p{L}][_\\p{L}\\p{Nd}]*"
     },
     "_type_identifier": {
       "type": "ALIAS",
