@@ -24,9 +24,7 @@ examples/go/src/cmd/compile/internal/types2/testdata/local/issue68183.go
 examples/go/src/cmd/cover/testdata/ranges/ranges.go
 examples/go/src/go/parser/testdata/issue42951/not_a_file.go/invalid.go
 examples/go/src/internal/types/testdata/check/constdecl.go
-examples/go/src/internal/types/testdata/check/cycles5.go
 examples/go/src/internal/types/testdata/check/decls0.go
-examples/go/src/internal/types/testdata/check/decls4.go
 examples/go/src/internal/types/testdata/check/expr0.go
 examples/go/src/internal/types/testdata/check/expr3.go
 examples/go/src/internal/types/testdata/check/issues0.go
@@ -40,11 +38,9 @@ examples/go/src/internal/types/testdata/fixedbugs/issue42987.go
 examples/go/src/internal/types/testdata/fixedbugs/issue43190.go
 examples/go/src/internal/types/testdata/fixedbugs/issue45635.go
 examples/go/src/internal/types/testdata/fixedbugs/issue46403.go
-examples/go/src/internal/types/testdata/fixedbugs/issue48083.go
 examples/go/src/internal/types/testdata/fixedbugs/issue48827.go
 examples/go/src/internal/types/testdata/fixedbugs/issue50427a.go
 examples/go/src/internal/types/testdata/fixedbugs/issue50427b.go
-examples/go/src/internal/types/testdata/fixedbugs/issue51607.go
 examples/go/src/internal/types/testdata/fixedbugs/issue51658.go
 examples/go/src/internal/types/testdata/fixedbugs/issue53358.go
 examples/go/src/internal/types/testdata/fixedbugs/issue58612.go
@@ -96,7 +92,6 @@ examples/go/test/fixedbugs/issue22581.go
 examples/go/test/fixedbugs/issue23587.go
 examples/go/test/fixedbugs/issue23664.go
 examples/go/test/fixedbugs/issue24470.go
-examples/go/test/fixedbugs/issue28053.dir/a.go
 examples/go/test/fixedbugs/issue30722.go
 examples/go/test/fixedbugs/issue32133.go
 examples/go/test/fixedbugs/issue33386.go
