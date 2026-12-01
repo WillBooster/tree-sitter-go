@@ -65,6 +65,17 @@ const floatLiteral = choice(decimalFloatLiteral, hexFloatLiteral);
 
 const imaginaryLiteral = seq(choice(decimalDigits, intLiteral, floatLiteral), 'i');
 const formatArgumentIndex = /\[0*[1-9][0-9]*\]/;
+// Go 1.27 uses Unicode 17.0. These additions supplement the generator's Unicode 16.0 properties.
+const unicode17Letters = String.raw`
+  \u{088F}\u{0C5C}\u{0CDC}\u{A7CE}-\u{A7CF}\u{A7D2}\u{A7D4}\u{A7F1}
+  \u{10940}-\u{10959}\u{10EC5}-\u{10EC7}\u{11DB0}-\u{11DDB}
+  \u{16EA0}-\u{16EB8}\u{16EBB}-\u{16ED3}\u{16FF2}-\u{16FF3}
+  \u{187F8}-\u{187FF}\u{18D09}-\u{18D1E}\u{18D80}-\u{18DF2}
+  \u{1E6C0}-\u{1E6DE}\u{1E6E0}-\u{1E6E2}\u{1E6E4}-\u{1E6E5}
+  \u{1E6E7}-\u{1E6ED}\u{1E6F0}-\u{1E6F4}\u{1E6FE}-\u{1E6FF}
+  \u{2B73A}-\u{2B73F}\u{2CEA2}-\u{2CEAD}\u{323B0}-\u{33479}
+`.replace(/\s/g, '');
+const unicode17Digits = String.raw`\u{11DE0}-\u{11DE9}`;
 
 module.exports = grammar({
   name: 'go',
@@ -922,7 +933,7 @@ module.exports = grammar({
       field('name', $._type_identifier),
     ),
 
-    identifier: _ => /[_\p{L}][_\p{L}\p{Nd}]*/,
+    identifier: _ => new RegExp(String.raw`[_\p{L}${unicode17Letters}][_\p{L}\p{Nd}${unicode17Letters}${unicode17Digits}]*`, 'u'),
 
     _type_identifier: $ => alias($.identifier, $.type_identifier),
     _field_identifier: $ => alias($.identifier, $.field_identifier),

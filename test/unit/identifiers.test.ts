@@ -11,9 +11,11 @@ test('recognizes Go letters and continuation digits in identifiers', async () =>
   try {
     for (const [identifier, valid] of [
       ['\u037A\u0661', true],
+      ['\u{323B0}\u{11DE0}', true],
       ['a\u0301', false],
       ['\u2118', false],
       ['\u0661a', false],
+      ['\u{11DE0}a', false],
     ] as const) {
       const tree = parser.parse('package p\nvar ' + identifier + ' = 1\n');
       assert.ok(tree);
