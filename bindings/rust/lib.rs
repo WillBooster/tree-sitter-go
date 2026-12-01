@@ -1,8 +1,8 @@
 //! This crate provides Go language support for the [tree-sitter] parsing library.
 //!
-//! The parser carries the ABI number (`0x5742000d`) of the WillBooster fork of tree-sitter, which
+//! The parser carries the ABI number (`0x5742000e`) of the WillBooster fork of tree-sitter, which
 //! upstream `tree-sitter` runtimes reject. This crate targets the `willbooster-tree-sitter`
-//! runtime, version 23.0.0 or later within 23.x.
+//! runtime, version 23.1.0 or later within 23.x.
 //!
 //! Typically, you will use the [`LANGUAGE`] constant to add this language to a
 //! tree-sitter [`Parser`], and then use the parser to parse some code:
@@ -18,7 +18,7 @@
 //! assert!(!tree.root_node().has_error());
 //! ```
 //!
-//! [`Parser`]: https://docs.rs/willbooster-tree-sitter/23.0.0/tree_sitter/struct.Parser.html
+//! [`Parser`]: https://docs.rs/willbooster-tree-sitter/23.1.0/tree_sitter/struct.Parser.html
 //! [tree-sitter]: https://tree-sitter.github.io/
 
 use tree_sitter_language::LanguageFn;
