@@ -438,7 +438,7 @@ module.exports = grammar({
       true,
     ),
 
-    _struct_tag_escape_sequence: _ => escapeSequence(/[^xuU`\n]/),
+    _struct_tag_escape_sequence: _ => token.immediate(/\\(?:[^xuU`\n]|\d{2,3}|x[0-9a-fA-F]{2,}|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8})/),
 
     _struct_tag_colon: _ => token.immediate(':'),
 
@@ -947,7 +947,7 @@ module.exports = grammar({
 
     format_specifier: _ => formatSpecifier(/[+#0 -]*/),
 
-    escape_sequence: _ => escapeSequence(/[^xuU]/),
+    escape_sequence: _ => token.immediate(literalEscape('"')),
 
     int_literal: _ => token(intLiteral),
 
@@ -958,17 +958,8 @@ module.exports = grammar({
     rune_literal: _ => token(seq(
       '\'',
       choice(
-        /[^'\\]/,
-        seq(
-          '\\',
-          choice(
-            seq('x', hexDigit, hexDigit),
-            seq(octalDigit, octalDigit, octalDigit),
-            seq('u', hexDigit, hexDigit, hexDigit, hexDigit),
-            seq('U', hexDigit, hexDigit, hexDigit, hexDigit, hexDigit, hexDigit, hexDigit, hexDigit),
-            seq(choice('a', 'b', 'f', 'n', 'r', 't', 'v', '\\', '\'', '"')),
-          ),
-        ),
+        /[^'\\\n]/,
+        literalEscape('\''),
       ),
       '\'',
     )),
@@ -1081,17 +1072,19 @@ function interpretedStringLiteral($, openingQuote, closingQuote = token.immediat
   );
 }
 
-function escapeSequence(simpleEscape) {
-  return token.immediate(seq(
+function literalEscape(quote) {
+  const bmpScalar = /(?:[0-9a-cA-Ce-fE-F][0-9a-fA-F]{3}|[dD][0-7][0-9a-fA-F]{2})/;
+  return seq(
     '\\',
     choice(
-      simpleEscape,
-      /\d{2,3}/,
-      /x[0-9a-fA-F]{2,}/,
-      /u[0-9a-fA-F]{4}/,
-      /U[0-9a-fA-F]{8}/,
+      quote,
+      /[abfnrtv\\]/,
+      /[0-3][0-7]{2}/,
+      seq('x', hexDigit, hexDigit),
+      seq('u', bmpScalar),
+      choice(seq('U0000', bmpScalar), /U(?:000[1-9a-fA-F]|0010)[0-9a-fA-F]{4}/),
     ),
-  ));
+  );
 }
 
 function formatSpecifier(flags, precedence = 2) {

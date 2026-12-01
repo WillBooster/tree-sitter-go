@@ -45,12 +45,14 @@ examples/go/src/internal/types/testdata/fixedbugs/issue51658.go
 examples/go/src/internal/types/testdata/fixedbugs/issue53358.go
 examples/go/src/internal/types/testdata/fixedbugs/issue58612.go
 examples/go/test/bombad.go
+examples/go/test/char_lit1.go
 examples/go/test/const2.go
 examples/go/test/ddd1.go
 examples/go/test/fixedbugs/bug002.go
 examples/go/test/fixedbugs/bug003.go
 examples/go/test/fixedbugs/bug004.go
 examples/go/test/fixedbugs/bug014.go
+examples/go/test/fixedbugs/bug068.go
 examples/go/test/fixedbugs/bug121.go
 examples/go/test/fixedbugs/bug163.go
 examples/go/test/fixedbugs/bug169.go
