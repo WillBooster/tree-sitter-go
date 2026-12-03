@@ -59,18 +59,17 @@ function rawTagSource(count: number): string {
 }
 
 function expectLinearScaling(small: string, large: string, expectError: boolean): void {
+  parseCpuTime(small, expectError);
   parseCpuTime(large, expectError);
-  parseCpuTime(large, expectError);
-  let smallFastest = Infinity;
-  let largeFastest = Infinity;
+  const samples = [];
   for (let run = 0; run < 5; run++) {
-    smallFastest = Math.min(smallFastest, parseCpuTime(small, expectError));
-    largeFastest = Math.min(largeFastest, parseCpuTime(large, expectError));
+    const smallTime = parseCpuTime(small, expectError);
+    const largeTime = parseCpuTime(large, expectError);
+    samples.push({ smallTime, largeTime, ratio: largeTime / smallTime });
   }
-  expect(
-    largeFastest / smallFastest,
-    `parse CPU microseconds: small=${smallFastest}, large=${largeFastest}`
-  ).toBeLessThan(18);
+  // Pair samples from the same stage of Wasm tiering; independent minima can mix compilation tiers.
+  samples.sort((left, right) => left.ratio - right.ratio);
+  expect(samples[2]!.ratio, `parse CPU microseconds: ${JSON.stringify(samples)}`).toBeLessThan(18);
 }
 
 function parseCpuTime(source: string, expectError: boolean): number {
@@ -86,6 +85,6 @@ function parseCpuTime(source: string, expectError: boolean): number {
     parses++;
     const { system, user } = process.threadCpuUsage(start);
     elapsed = system + user;
-  } while (elapsed < 10_000);
+  } while (elapsed < 100_000);
   return elapsed / parses;
 }
