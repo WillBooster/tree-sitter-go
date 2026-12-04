@@ -8,7 +8,7 @@ in commit `c9842d1c0941b790d1497f46d36c933e05530fb4` and the others in commit
 
 | File                   | Upstream path in golang/go   | Upstream version                                               | SPDX id      |
 | ---------------------- | ---------------------------- | -------------------------------------------------------------- | ------------ |
-| `letter_test.go`       | `src/unicode/letter_test.go` | unknown; matches no release tag from go1.7 to go1.21           | BSD-3-Clause |
+| `letter_test.go`       | `src/unicode/letter_test.go` | identical to tag `go1.6`                                       | BSD-3-Clause |
 | `no_newline_at_eof.go` | `test/closure1.go`           | identical to commit `022c8636110ebac86a9b88724cda168ed713c21f` | BSD-3-Clause |
-| `proc.go`              | `src/runtime/proc.go`        | unknown; matches no release tag from go1.7 to go1.21           | BSD-3-Clause |
-| `value.go`             | `src/reflect/value.go`       | unknown; matches no release tag from go1.7 to go1.21           | BSD-3-Clause |
+| `proc.go`              | `src/runtime/proc.go`        | identical to tag `go1.6`                                       | BSD-3-Clause |
+| `value.go`             | `src/reflect/value.go`       | identical to tag `go1.6`                                       | BSD-3-Clause |
