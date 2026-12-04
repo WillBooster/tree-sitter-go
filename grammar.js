@@ -110,6 +110,8 @@ module.exports = grammar({
     [$.type_parameter_declaration, $._simple_type],
     [$.type_parameter_declaration, $._simple_type, $._expression],
     [$.type_parameter_declaration, $._expression],
+    [$._simple_type, $._type_literal_receiver],
+    [$._generic_function, $._expression, $.type_instantiation_expression],
   ],
 
   reserved: {
@@ -629,16 +631,18 @@ module.exports = grammar({
 
     if_statement: $ => seq(
       'if',
-      optional(seq(
-        field('initializer', $._simple_statement),
-        ';',
-      )),
+      optional($._header_initializer),
       field('condition', $._expression),
       field('consequence', $.block),
       optional(seq(
         'else',
         field('alternative', choice($.block, $.if_statement)),
       )),
+    ),
+
+    _header_initializer: $ => seq(
+      field('initializer', optional($._simple_statement)),
+      ';',
     ),
 
     for_statement: $ => seq(
@@ -666,10 +670,7 @@ module.exports = grammar({
 
     expression_switch_statement: $ => seq(
       'switch',
-      optional(seq(
-        field('initializer', $._simple_statement),
-        ';',
-      )),
+      optional($._header_initializer),
       field('value', optional($._expression)),
       '{',
       ...caseClauses($, $.expression_case, $._final_expression_case),
@@ -693,10 +694,7 @@ module.exports = grammar({
     ),
 
     _type_switch_header: $ => seq(
-      optional(seq(
-        field('initializer', $._simple_statement),
-        ';',
-      )),
+      optional($._header_initializer),
       optional(seq(field('alias', $.expression_list), ':=')),
       field('value', $._expression),
       '.',
@@ -803,10 +801,18 @@ module.exports = grammar({
     ),
 
     selector_expression: $ => prec(PREC.primary, seq(
-      field('operand', $._expression),
+      field('operand', choice($._expression, $._type_literal_receiver)),
       '.',
       field('field', $._field_identifier),
     )),
+
+    _type_literal_receiver: $ => choice(
+      $.struct_type,
+      $.interface_type,
+      alias($._parenthesized_type_literal_receiver, $.parenthesized_type),
+    ),
+
+    _parenthesized_type_literal_receiver: $ => seq('(', $._type_literal_receiver, ')'),
 
     index_expression: $ => prec(PREC.primary, prec.dynamic(1, seq(
       field('operand', $._expression),
@@ -852,7 +858,7 @@ module.exports = grammar({
     ))),
 
     type_instantiation_expression: $ => prec.dynamic(-1, seq(
-      field('type', $._type),
+      field('type', choice($._type, $.selector_expression)),
       '[',
       commaSep1($._type),
       optional(','),
