@@ -652,8 +652,7 @@ module.exports = grammar({
     ),
 
     for_clause: $ => seq(
-      field('initializer', optional($._simple_statement)),
-      ';',
+      $._header_initializer,
       field('condition', optional($._expression)),
       ';',
       field('update', optional($._simple_statement)),
