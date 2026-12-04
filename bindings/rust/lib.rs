@@ -2,7 +2,7 @@
 //!
 //! The parser carries the ABI number (`0x5742000e`) of the WillBooster fork of tree-sitter, which
 //! upstream `tree-sitter` runtimes reject. This crate targets the `willbooster-tree-sitter`
-//! runtime, version 26.3.0 or later within 23.x.
+//! runtime, version 26.3.0 or later within 26.x.
 //!
 //! Typically, you will use the [`LANGUAGE`] constant to add this language to a
 //! tree-sitter [`Parser`], and then use the parser to parse some code:
