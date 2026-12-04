@@ -13,17 +13,25 @@ fi
 # Each example repository is pinned to a commit so that the list of failures changes only with the grammar.
 # Moving a pin requires running this script without --check to update the list. The checkouts under
 # examples/ belong to this script: local changes there are discarded so that the pinned files are parsed.
-# The hosts occasionally answer with a server error, so each fetch is retried in place.
+# Patterns after the commit (gitignore syntax) limit the checkout to those files, and only their contents are
+# downloaded. The hosts occasionally answer with a server error, so each fetch is retried in place.
 clone() {
-  local dir=examples/$1
-  if [[ $(git -C "$dir" rev-parse HEAD 2> /dev/null) != "$3" ]]; then
-    if [[ ! -d $dir/.git ]]; then
-      rm -rf "$dir"
-      git init -q "$dir"
-    fi
+  local dir=examples/$1 url=$2 commit=$3
+  shift 3
+  if [[ ! -d $dir/.git ]]; then
+    rm -rf "$dir"
+    git init -q "$dir"
+  fi
+  git -C "$dir" config remote.origin.url "$url"
+  local filter=
+  if (($# > 0)); then
+    git -C "$dir" sparse-checkout set --no-cone "$@"
+    filter=--filter=blob:none
+  fi
+  if [[ $(git -C "$dir" rev-parse HEAD 2> /dev/null) != "$commit" ]]; then
     local attempt
     for attempt in 1 2 3 4; do
-      if git -C "$dir" fetch -q --depth=1 "$2" "$3"; then
+      if git -C "$dir" fetch -q --depth=1 ${filter:+"$filter"} origin "$commit"; then
         break
       fi
       if [[ $attempt == 4 ]]; then
@@ -31,7 +39,7 @@ clone() {
       fi
       sleep $((attempt * 15))
     done
-    git -C "$dir" checkout -q -f --detach "$3"
+    git -C "$dir" checkout -q -f --detach "$commit"
   fi
   git -C "$dir" reset -q --hard
   git -C "$dir" clean -q -ffdx
@@ -42,8 +50,27 @@ cd "$(dirname "$0")/.."
 # than the sources, so this checkout's parser is compiled into a cache of its own.
 export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-lib
 
-clone go https://github.com/golang/go 022c8636110ebac86a9b88724cda168ed713c21f
-clone moby https://github.com/moby/moby 89c5e8fd66634b6128fc4c0e6f1236e2540e46e0
+# Each line ends with the SPDX identifier of the repository's license. Where patterns are given, they leave out tests,
+# testdata, vendored code, and generated code.
+# The language implementation, its standard library, and its conformance tests
+clone go https://github.com/golang/go 022c8636110ebac86a9b88724cda168ed713c21f # BSD-3-Clause
+# A container engine with its vendored dependencies
+clone moby https://github.com/moby/moby 89c5e8fd66634b6128fc4c0e6f1236e2540e46e0 # Apache-2.0
+# A large distributed system
+clone kubernetes https://github.com/kubernetes/kubernetes 6892fb29c376b8129f9ee6de0e3ca531cc0af443 \
+  '/pkg/**/*.go' '!*_test.go' '!**/testdata/**' '!**/testing/**' '!zz_generated*.go' '!*.pb.go' # Apache-2.0
+# A generics-heavy library with range-over-func iterators
+clone lo https://github.com/samber/lo 3eb49e090f5603768a8de5f1caeae31b5db94d84 '/**/*.go' '!*_test.go' # MIT
+# Web services: a monitoring server with a query language and a time-series database, and a Git forge
+clone prometheus https://github.com/prometheus/prometheus 683552c05eb17c9838b1bdd7b2cd9adfe31ee9d3 \
+  '/**/*.go' '!*_test.go' '!**/testdata/**' '!/web/ui/**' '!*.pb.go' '!*.l.go' '!*.y.go' # Apache-2.0
+clone gitea https://github.com/go-gitea/gitea a779453857b1d956ce5a78fc7d66f63011d092f2 \
+  '/models/**/*.go' '/modules/**/*.go' '/routers/**/*.go' '/services/**/*.go' '!*_test.go' '!**/testdata/**' \
+  '!*.pb.go' '!*_gen.go' # MIT
+# A command-line tool
+clone gh-cli https://github.com/cli/cli a2e5290fb623f189fd78b631d755e295a454ee42 \
+  '/**/*.go' '!*_test.go' '!**/testdata/**' '!/.github/**' '!*.pb.go' '!*.twirp.go' '!*.mock.go' \
+  '!*_mock.go' '!mock_*.go' '!/internal/gh/mock/**' # MIT
 
 files=$(mktemp)
 output=$(mktemp)
