@@ -817,6 +817,7 @@ module.exports = grammar({
       field('operand', $._expression),
       '[',
       field('index', $._expression),
+      optional(','),
       ']',
     ))),
 
