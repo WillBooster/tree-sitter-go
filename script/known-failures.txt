@@ -42,15 +42,11 @@ examples/go/src/internal/types/testdata/fixedbugs/issue48827.go
 examples/go/src/internal/types/testdata/fixedbugs/issue50427a.go
 examples/go/src/internal/types/testdata/fixedbugs/issue50427b.go
 examples/go/src/internal/types/testdata/fixedbugs/issue51658.go
-examples/go/src/internal/types/testdata/fixedbugs/issue53358.go
 examples/go/src/internal/types/testdata/fixedbugs/issue58612.go
 examples/go/test/bombad.go
 examples/go/test/char_lit1.go
 examples/go/test/const2.go
 examples/go/test/ddd1.go
-examples/go/test/fixedbugs/bug002.go
-examples/go/test/fixedbugs/bug003.go
-examples/go/test/fixedbugs/bug004.go
 examples/go/test/fixedbugs/bug014.go
 examples/go/test/fixedbugs/bug068.go
 examples/go/test/fixedbugs/bug121.go
@@ -97,15 +93,11 @@ examples/go/test/fixedbugs/issue24470.go
 examples/go/test/fixedbugs/issue30722.go
 examples/go/test/fixedbugs/issue32133.go
 examples/go/test/fixedbugs/issue33386.go
-examples/go/test/fixedbugs/issue38125.go
 examples/go/test/fixedbugs/issue4405.go
 examples/go/test/fixedbugs/issue4452.go
 examples/go/test/fixedbugs/issue4470.go
 examples/go/test/fixedbugs/issue9036.go
-examples/go/test/genmeth1.go
 examples/go/test/import5.go
-examples/go/test/method4.dir/prog.go
-examples/go/test/method7.go
 examples/go/test/slice3err.go
 examples/go/test/switch2.go
 examples/go/test/syntax/chan.go
@@ -125,4 +117,3 @@ examples/go/test/syntax/semi7.go
 examples/go/test/syntax/vareq.go
 examples/go/test/syntax/vareq1.go
 examples/go/test/typeparam/issue50317.go
-examples/go/test/typeparam/issue51521.go

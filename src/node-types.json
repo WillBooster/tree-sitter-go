@@ -2085,6 +2085,18 @@
           {
             "type": "_expression",
             "named": true
+          },
+          {
+            "type": "interface_type",
+            "named": true
+          },
+          {
+            "type": "parenthesized_type",
+            "named": true
+          },
+          {
+            "type": "struct_type",
+            "named": true
           }
         ]
       }
@@ -2619,6 +2631,10 @@
           },
           {
             "type": "parenthesized_type",
+            "named": true
+          },
+          {
+            "type": "selector_expression",
             "named": true
           }
         ]

@@ -98,8 +98,8 @@ cargo test --locked
 ```
 
 - Run Tree-sitter CLI commands through `script/tree-sitter` so they use the `WillBooster/tree-sitter` version locked in `Cargo.lock`.
-- After changing `grammar.js`, `tree-sitter.json`, `test/corpus/`, or tracked files in `examples/`, run `bun run build/ci` and commit `src/`.
-- `script/generate` reads tracked `examples/` paths from Git, so stage added or removed examples with `git add -A examples` before regenerating.
+- After changing `grammar.js`, `tree-sitter.json`, `test/corpus/`, or tracked Go files in `examples/`, run `bun run build/ci` and commit `src/`.
+- `script/generate` reads tracked `examples/*.go` paths from Git, so stage added or removed examples with `git add -A examples` before regenerating.
 - When a grammar change or a moved pin in `script/parse-examples` alters which real-world Go files fail to parse, run `script/parse-examples` to rewrite `script/known-failures.txt` and review its diff.
 
 ### References
