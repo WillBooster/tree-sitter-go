@@ -15,7 +15,7 @@ to its authors and contributors. This is not an official release of that project
 This fork extends upstream's version 0.25.0 grammar with method type parameters and generates the parser with the
 [WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. The parser carries that fork's ABI
 number (`0x5742000e`), which upstream tree-sitter runtimes reject. This package targets the WillBooster runtime
-(`willbooster-tree-sitter`, `@willbooster/web-tree-sitter`) version 26.3.0 through 28.x.
+(`willbooster-tree-sitter`, `@willbooster/web-tree-sitter`) version 26.3.0 through 28.x or 33.3.1 through 33.x.
 
 ## Support Scope
 
@@ -29,7 +29,7 @@ field names, and the trees that error recovery produces may change; such changes
 ## Usage
 
 The npm package ships `tree-sitter-go.wasm` for
-[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 26.3.0 through 28.x, which runs in Node.js, Bun, browsers, and Cloudflare Workers. In Node.js and Bun, load the grammar from its path:
+[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 26.3.0 through 28.x or 33.3.1 through 33.x, which runs in Node.js, Bun, browsers, and Cloudflare Workers. In Node.js and Bun, load the grammar from its path:
 
 ```js
 import { fileURLToPath } from 'node:url';
@@ -75,7 +75,7 @@ In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-
 fuzzed with:
 
 ```sh
-cargo add willbooster-tree-sitter@28.0.1 --rename tree-sitter
+cargo add willbooster-tree-sitter@33.3.1 --rename tree-sitter
 cargo add willbooster-tree-sitter-go --rename tree-sitter-go
 ```
 
@@ -98,8 +98,7 @@ cargo test --locked
 ```
 
 - Run Tree-sitter CLI commands through `script/tree-sitter` so they use the `WillBooster/tree-sitter` version locked in `Cargo.lock`.
-- After changing `grammar.js`, `tree-sitter.json`, `test/corpus/`, or tracked Go files in `examples/`, run `bun run build/ci` and commit `src/`.
-- `script/generate` reads tracked `examples/*.go` paths from Git, so stage added or removed examples with `git add -A examples` before regenerating.
+- After changing `grammar.js` or `tree-sitter.json`, run `bun run build/ci` and commit `src/`.
 - When a grammar change or a moved pin in `script/parse-examples` alters which real-world Go files fail to parse, run `script/parse-examples` to rewrite `script/known-failures.txt` and review its diff.
 
 ### References
