@@ -1,6 +1,6 @@
 # Checked-in examples
 
-`script/generate` profiles the parser on these Go files. They come from
+`script/parse-examples` checks these Go files. They come from
 [tree-sitter/tree-sitter-go](https://github.com/tree-sitter/tree-sitter-go) (MIT), which added `no_newline_at_eof.go`
 in commit `c9842d1c0941b790d1497f46d36c933e05530fb4` and the others in commit
 `effea352d7bc17c24d20cf9a6cf8ef39cc25b1d2`, and were written by the Go Authors in
