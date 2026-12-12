@@ -14691,7 +14691,7 @@ static const uint32_t ts_parse_actions[] = {
   [2190] = REDUCE_RECORD(sym__final_type_case, 4, 0, 125),
 };
 
-#define LANGUAGE_VERSION 0x5742000e
+#define LANGUAGE_VERSION 0x57420015
 #ifdef __cplusplus
 extern "C" {
 #endif
