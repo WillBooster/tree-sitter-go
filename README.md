@@ -15,7 +15,7 @@ to its authors and contributors. This is not an official release of that project
 This fork extends upstream's version 0.25.0 grammar with method type parameters and generates the parser with the
 [WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. The parser carries that fork's ABI
 number (`0x57420015`), which upstream tree-sitter runtimes reject. This package targets the WillBooster runtime
-(`willbooster-tree-sitter`, `@willbooster/web-tree-sitter`) version 36.0.3 through 36.x.
+(`willbooster-tree-sitter`, tested with 36.0.3) and supports `@willbooster/web-tree-sitter` in the range `^33.4.0 || ^36.0.3`.
 
 ## Support Scope
 
