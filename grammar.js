@@ -64,7 +64,6 @@ const hexFloatLiteral = seq('0', choice('x', 'X'), hexMantissa, hexExponent);
 const floatLiteral = choice(decimalFloatLiteral, hexFloatLiteral);
 
 const imaginaryLiteral = seq(choice(decimalDigits, intLiteral, floatLiteral), 'i');
-const formatArgumentIndex = /\[0*[1-9][0-9]*\]/;
 // Go 1.27 uses Unicode 17.0. These additions supplement the generator's Unicode 16.0 properties.
 const unicode17Letters = String.raw`
   \u{088F}\u{0C5C}\u{0CDC}\u{A7CE}-\u{A7CF}\u{A7D2}\u{A7D4}\u{A7F1}
@@ -98,7 +97,6 @@ module.exports = grammar({
   word: $ => $.identifier,
 
   conflicts: $ => [
-    [$._raw_struct_tag, $.struct_tag_pair],
     [$._generic_function, $._expression],
     [$._generic_function, $._simple_type, $._expression],
     [$._generic_function, $._simple_type, $.generic_type, $._expression],
@@ -405,57 +403,8 @@ module.exports = grammar({
           )),
         ),
       ),
-      field('tag', optional(choice(
-        $.interpreted_string_literal,
-        alias($._raw_struct_tag, $.raw_string_literal),
-      ))),
+      field('tag', optional($._string_literal)),
     ),
-
-    _raw_struct_tag: $ => seq(
-      '`',
-      repeat(choice(
-        $.struct_tag_pair,
-        alias($._struct_tag_key_content, $.raw_string_literal_content),
-        alias($._struct_tag_percent, $.raw_string_literal_content),
-        alias($._struct_tag_key_format_specifier, $.format_specifier),
-        $.format_specifier,
-        alias($._struct_tag_colon, $.raw_string_literal_content),
-        alias($._struct_tag_quote, $.raw_string_literal_content),
-        alias(token.immediate(/[\x00-\x20\x7f]/), $.raw_string_literal_content),
-      )),
-      token.immediate('`'),
-    ),
-
-    struct_tag_pair: $ => prec.dynamic(1, seq(
-      field('key', alias($._struct_tag_key, $.tag_name)),
-      alias($._struct_tag_colon, ':'),
-      field('value', alias($._struct_tag_value, $.interpreted_string_literal)),
-    )),
-
-    _struct_tag_key: $ => repeat1(choice(
-      $._struct_tag_key_content,
-      alias($._struct_tag_percent, $.raw_string_literal_content),
-      alias($._struct_tag_key_format_specifier, $.format_specifier),
-    )),
-
-    _struct_tag_key_content: _ => token.immediate(/[^\x00-\x20\x7f:"`%]+/),
-
-    _struct_tag_percent: _ => token.immediate(/%/),
-
-    _struct_tag_key_format_specifier: _ => formatSpecifier(/[+#0-]*/, 3),
-
-    _struct_tag_value: $ => interpretedStringLiteral(
-      $,
-      alias($._struct_tag_quote, '"'),
-      alias($._struct_tag_quote, '"'),
-      true,
-    ),
-
-    _struct_tag_escape_sequence: _ => token.immediate(/\\(?:[^xuU`\n]|\d{2,3}|x[0-9a-fA-F]{2,}|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8})/),
-
-    _struct_tag_colon: _ => token.immediate(':'),
-
-    _struct_tag_quote: _ => token.immediate('"'),
 
     interface_type: $ => seq(
       'interface',
@@ -952,17 +901,18 @@ module.exports = grammar({
 
     raw_string_literal: $ => seq(
       '`',
-      repeat(choice(
-        alias(token.immediate(prec(1, /[^`%]+/)), $.raw_string_literal_content),
-        alias(token.immediate('%'), $.raw_string_literal_content),
-        $.format_specifier,
-      )),
+      optional(alias(token.immediate(prec(1, /[^`]+/)), $.raw_string_literal_content)),
       token.immediate('`'),
     ),
 
-    interpreted_string_literal: $ => interpretedStringLiteral($, '"'),
-
-    format_specifier: _ => formatSpecifier(/[+#0 -]*/),
+    interpreted_string_literal: $ => seq(
+      '"',
+      repeat(choice(
+        alias(token.immediate(prec(1, /[^"\n\\]+/)), $.interpreted_string_literal_content),
+        $.escape_sequence,
+      )),
+      token.immediate('"'),
+    ),
 
     escape_sequence: _ => token.immediate(literalEscape('"')),
 
@@ -1076,19 +1026,6 @@ function commaSep(rule) {
   return optional(commaSep1(rule));
 }
 
-function interpretedStringLiteral($, openingQuote, closingQuote = token.immediate('"'), insideRawTag = false) {
-  return seq(
-    openingQuote,
-    repeat(choice(
-      alias(token.immediate(prec(1, insideRawTag ? /[^"`\n\\%]+/ : /[^"\n\\%]+/)), $.interpreted_string_literal_content),
-      alias(token.immediate('%'), $.interpreted_string_literal_content),
-      $.format_specifier,
-      insideRawTag ? alias($._struct_tag_escape_sequence, $.escape_sequence) : $.escape_sequence,
-    )),
-    closingQuote,
-  );
-}
-
 function literalEscape(quote) {
   const bmpScalar = /(?:[0-9a-cA-Ce-fE-F][0-9a-fA-F]{3}|[dD][0-7][0-9a-fA-F]{2})/;
   return seq(
@@ -1102,15 +1039,4 @@ function literalEscape(quote) {
       choice(seq('U0000', bmpScalar), /U(?:000[1-9a-fA-F]|0010)[0-9a-fA-F]{4}/),
     ),
   );
-}
-
-function formatSpecifier(flags, precedence = 2) {
-  return token.immediate(prec(precedence, seq(
-    '%',
-    flags,
-    optional(choice(/[0-9]+/, seq(optional(formatArgumentIndex), '*'))),
-    optional(seq('.', choice(/[0-9]*/, seq(optional(formatArgumentIndex), '*')))),
-    optional(formatArgumentIndex),
-    /[vTtbcdoOqxXUeEfFgGspw%]/,
-  )));
 }

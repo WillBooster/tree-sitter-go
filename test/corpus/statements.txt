@@ -876,8 +876,7 @@ func main() {
                                     (field_identifier))
                                   (argument_list
                                     (interpreted_string_literal
-                                      (interpreted_string_literal_content)
-                                      (format_specifier))
+                                      (interpreted_string_literal_content))
                                     (index_expression
                                       (identifier)
                                       (identifier)))))))))))
