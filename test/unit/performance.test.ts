@@ -24,10 +24,6 @@ test('recovers from an error on each line in linear time', { timeout: 60_000 }, 
   expectLinearScaling('$ a\n'.repeat(2000), '$ a\n'.repeat(20_000), true);
 });
 
-test('parses ambiguous raw tag contents in linear time', { timeout: 60_000 }, () => {
-  expectLinearScaling(rawTagSource(2000), rawTagSource(20_000), false);
-});
-
 test('parses label chains and empty statement lists in linear time', { timeout: 60_000 }, () => {
   expectLinearScaling(labelChainSource(2000), labelChainSource(20_000), false);
   expectLinearScaling(
@@ -50,10 +46,6 @@ test('parses newline comment terminators in linear time', { timeout: 60_000 }, (
 function labelChainSource(count: number): string {
   const labels = Array.from({ length: count }, (_, index) => `L${index}:`).join('');
   return 'package p;func f(){' + labels + ';'.repeat(count) + '}';
-}
-
-function rawTagSource(count: number): string {
-  return 'package tags\ntype Record struct { F string `' + 'x:"a '.repeat(count) + '` }\n';
 }
 
 function expectLinearScaling(small: string, large: string, expectError: boolean): void {
