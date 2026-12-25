@@ -27,20 +27,21 @@ func b() {
     (identifier)
     (parameter_list)
     (block
-      (ERROR
-        (identifier))
-      (comment)
       (statement_list
-        (if_statement
+        (expression_statement
           (binary_expression
-            (identifier)
-            (identifier))
-          (block
-            (statement_list
-              (expression_statement
-                (call_expression
-                  (identifier)
-                  (argument_list)))))))))
+            (selector_expression
+              (identifier)
+              (comment)
+              (ERROR)
+              (field_identifier))
+            (composite_literal
+              (identifier)
+              (literal_value
+                (literal_element
+                  (call_expression
+                    (identifier)
+                    (argument_list))))))))))
   (function_declaration
     (identifier)
     (parameter_list)

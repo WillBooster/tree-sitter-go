@@ -55,20 +55,15 @@ module.exports = grammar({
 
   word: $ => $.identifier,
 
+  // Unlike a numeric precedence, these names leave the choice between a type and an expression to the conflicts below.
+  precedences: _ => [['longer_type_name', 'type_name']],
+
   conflicts: $ => [
-    [$._generic_function, $._expression],
-    [$._generic_function, $._simple_type, $._expression],
-    [$._generic_function, $._simple_type, $.generic_type, $._expression],
-    [$._generic_function, $.type_parameter_declaration, $._simple_type, $.generic_type, $._expression],
-    [$._simple_type, $._expression],
+    [$._non_receive_simple_type, $._expression],
     [$.qualified_type, $._expression],
-    [$.generic_type, $._simple_type],
-    [$.parameter_declaration, $._simple_type],
-    [$.type_parameter_declaration, $._simple_type],
-    [$.type_parameter_declaration, $._simple_type, $._expression],
+    [$.generic_type, $._expression],
+    [$.parameter_declaration, $._non_receive_simple_type],
     [$.type_parameter_declaration, $._expression],
-    [$._simple_type, $._type_literal_receiver],
-    [$._generic_function, $._expression, $.type_instantiation_expression],
   ],
 
   reserved: {
@@ -156,14 +151,13 @@ module.exports = grammar({
       ),
     ),
 
-    const_spec: $ => prec.left(seq(
-      field('name', commaSep1($.identifier)),
-      optional(seq(
-        optional(field('type', $._type)),
-        '=',
-        field('value', $.expression_list),
-      )),
-    )),
+    const_spec: $ => $._value_spec,
+
+    _value_spec: $ => seq(
+      commaSep1(field('name', $.identifier)),
+      field('type', optional($._type)),
+      optional(seq('=', field('value', $.expression_list))),
+    ),
 
     var_declaration: $ => seq(
       'var',
@@ -173,16 +167,7 @@ module.exports = grammar({
       ),
     ),
 
-    var_spec: $ => seq(
-      commaSep1(field('name', $.identifier)),
-      choice(
-        seq(
-          field('type', $._type),
-          optional(seq('=', field('value', $.expression_list))),
-        ),
-        seq('=', field('value', $.expression_list)),
-      ),
-    ),
+    var_spec: $ => $._value_spec,
 
     var_spec_list: $ => seq(
       '(',
@@ -194,18 +179,16 @@ module.exports = grammar({
       'func',
       field('name', $.identifier),
       field('type_parameters', optional($.type_parameter_list)),
-      field('parameters', $.parameter_list),
-      field('result', optional(choice($.parameter_list, $._simple_type))),
+      $._signature,
       field('body', optional($.block)),
     )),
 
-    method_declaration: $ => prec.right(1, seq(
+    method_declaration: $ => prec.right('longer_type_name', seq(
       'func',
       field('receiver', $.parameter_list),
       field('name', $._field_identifier),
       field('type_parameters', optional($.type_parameter_list)),
-      field('parameters', $.parameter_list),
-      field('result', optional(choice($.parameter_list, $._simple_type))),
+      $._signature,
       field('body', optional($.block)),
     )),
 
@@ -216,30 +199,43 @@ module.exports = grammar({
       ']',
     ),
 
-    type_parameter_declaration: $ => seq(
+    // The specification reads `type T[P *C] …` and `type T[P (C)] …` as array types.
+    type_parameter_declaration: $ => prec.dynamic(-10, prec('longer_type_name', seq(
       commaSep1(field('name', $.identifier)),
       field('type', alias($.type_elem, $.type_constraint)),
-    ),
+    ))),
 
+    // Go forbids mixing named and unnamed parameters. Separate lists leave two readings of `(a, b, c T)` instead of one for
+    // each name, more than the parser can follow.
     parameter_list: $ => seq(
       '(',
       optional(seq(
-        commaSep(choice($.parameter_declaration, $.variadic_parameter_declaration)),
+        choice(
+          commaSep1(choice(
+            alias($._unnamed_parameter_declaration, $.parameter_declaration),
+            alias($._unnamed_variadic_parameter_declaration, $.variadic_parameter_declaration),
+          )),
+          commaSep1(choice($.parameter_declaration, $.variadic_parameter_declaration)),
+        ),
         optional(','),
       )),
       ')',
     ),
 
     parameter_declaration: $ => seq(
-      commaSep(field('name', $.identifier)),
+      commaSep1(field('name', $.identifier)),
       field('type', $._type),
     ),
 
+    _unnamed_parameter_declaration: $ => field('type', $._type),
+
     variadic_parameter_declaration: $ => seq(
-      field('name', optional($.identifier)),
+      field('name', $.identifier),
       '...',
       field('type', $._type),
     ),
+
+    _unnamed_variadic_parameter_declaration: $ => seq('...', field('type', $._type)),
 
     type_alias: $ => seq(
       field('name', $._type_identifier),
@@ -276,50 +272,55 @@ module.exports = grammar({
       $.parenthesized_type,
     ),
 
+    _non_receive_type: $ => choice($._non_receive_simple_type, $.parenthesized_type),
+
     parenthesized_type: $ => seq('(', $._type, ')'),
 
     _simple_type: $ => choice(
-      prec.dynamic(-1, $._type_identifier),
+      $._non_receive_simple_type,
+      alias($._receive_channel_type, $.channel_type),
+    ),
+
+    _receive_channel_type: $ => seq('<-', 'chan', field('value', $._type)),
+
+    _non_receive_simple_type: $ => choice(
+      prec('type_name', $._type_identifier),
       $.generic_type,
       $.qualified_type,
       $.pointer_type,
+      $._type_literal,
+    ),
+
+    _type_literal: $ => choice(
       $.struct_type,
       $.interface_type,
       $.array_type,
       $.slice_type,
-      prec.dynamic(3, $.map_type),
+      $.map_type,
       $.channel_type,
       $.function_type,
-      $.negated_type,
     ),
 
     generic_type: $ => prec.dynamic(1, seq(
-      field('type', choice($._type_identifier, $.qualified_type, $.negated_type)),
+      field('type', choice($._type_identifier, $.qualified_type)),
       field('type_arguments', $.type_arguments),
     )),
 
-    type_arguments: $ => prec.dynamic(2, seq(
+    type_arguments: $ => seq(
       '[',
-      commaSep1($.type_elem),
+      commaSep1($._type),
       optional(','),
       ']',
-    )),
+    ),
 
     pointer_type: $ => prec(PREC.unary, seq('*', $._type)),
 
     array_type: $ => prec.right(seq(
       '[',
-      field('length', $._expression),
+      field('length', choice($._expression, '...')),
       ']',
       field('element', $._type),
     )),
-
-    implicit_length_array_type: $ => seq(
-      '[',
-      '...',
-      ']',
-      field('element', $._type),
-    ),
 
     slice_type: $ => prec.right(seq(
       '[',
@@ -353,14 +354,7 @@ module.exports = grammar({
           commaSep1(field('name', $._field_identifier)),
           field('type', $._type),
         ),
-        seq(
-          optional('*'),
-          field('type', choice(
-            $._type_identifier,
-            $.qualified_type,
-            $.generic_type,
-          )),
-        ),
+        field('type', $._type),
       ),
       field('tag', optional($._string_literal)),
     ),
@@ -383,11 +377,10 @@ module.exports = grammar({
 
     method_elem: $ => seq(
       field('name', $._field_identifier),
-      field('parameters', $.parameter_list),
-      field('result', optional(choice($.parameter_list, $._simple_type))),
+      $._signature,
     ),
 
-    type_elem: $ => sep1($._type, '|'),
+    type_elem: $ => sep1(choice($._type, $.negated_type), '|'),
 
     map_type: $ => prec.right(seq(
       'map',
@@ -398,13 +391,16 @@ module.exports = grammar({
     )),
 
     channel_type: $ => prec.left(choice(
-      seq('chan', field('value', $._type)),
+      seq('chan', field('value', $._non_receive_type)),
       seq('chan', '<-', field('value', $._type)),
-      prec(PREC.unary, seq('<-', 'chan', field('value', $._type))),
     )),
 
     function_type: $ => prec.right(seq(
       'func',
+      $._signature,
+    )),
+
+    _signature: $ => prec.right(seq(
       field('parameters', $.parameter_list),
       field('result', optional(choice($.parameter_list, $._simple_type))),
     )),
@@ -468,14 +464,6 @@ module.exports = grammar({
       field('channel', $._expression),
       '<-',
       field('value', $._expression),
-    ),
-
-    receive_statement: $ => seq(
-      optional(seq(
-        field('left', $.expression_list),
-        choice('=', ':='),
-      )),
-      field('right', $._expression),
     ),
 
     inc_statement: $ => seq(
@@ -633,10 +621,7 @@ module.exports = grammar({
       $.slice_expression,
       $.call_expression,
       $.type_assertion_expression,
-      $.type_conversion_expression,
-      $.type_instantiation_expression,
       $.identifier,
-      alias(choice('new', 'make'), $.identifier),
       $.composite_literal,
       $.func_literal,
       $._string_literal,
@@ -644,10 +629,6 @@ module.exports = grammar({
       $.float_literal,
       $.imaginary_literal,
       $.rune_literal,
-      $.nil,
-      $.true,
-      $.false,
-      $.iota,
       $.parenthesized_expression,
     ),
 
@@ -657,29 +638,22 @@ module.exports = grammar({
       ')',
     ),
 
-    _generic_function: $ => choice(
-      $.identifier,
-      alias(choice('new', 'make'), $.identifier),
-      $.selector_expression,
-      alias($._parenthesized_generic_function, $.parenthesized_expression),
+    // Adding type literals to `_expression` instead grows the Wasm by a fifth, because each one would also accept every
+    // binary and postfix operator. Other types here parse as expressions: `new(T)`, `f[pkg.T]()`, `(*T)(x)`.
+    _type_operand: $ => choice(
+      prec(-1, $._type_literal),
+      prec(-1, alias($._receive_channel_type, $.channel_type)),
+      alias($._pointer_type_operand, $.pointer_type),
+      alias($._parenthesized_type_operand, $.parenthesized_type),
     ),
 
-    _parenthesized_generic_function: $ => seq('(', $._generic_function, ')'),
+    _pointer_type_operand: $ => seq('*', $._type_operand),
 
-    call_expression: $ => prec(PREC.primary, choice(
-      seq(
-        field('function', alias(choice('new', 'make'), $.identifier)),
-        field('arguments', alias($.special_argument_list, $.argument_list)),
-      ),
-      seq(
-        field('function', $._generic_function),
-        field('type_arguments', prec.dynamic(2, $.type_arguments)),
-        field('arguments', $.argument_list),
-      ),
-      seq(
-        field('function', $._expression),
-        field('arguments', $.argument_list),
-      ),
+    _parenthesized_type_operand: $ => seq('(', $._type_operand, ')'),
+
+    call_expression: $ => prec(PREC.primary, seq(
+      field('function', expressionOrTypeLiteral($)),
+      field('arguments', $.argument_list),
     )),
 
     variadic_argument: $ => prec.right(seq(
@@ -687,47 +661,28 @@ module.exports = grammar({
       '...',
     )),
 
-    special_argument_list: $ => seq(
-      '(',
-      optional(seq(
-        choice(prec.dynamic(PREC.primary, $._type), $._expression, $.variadic_argument),
-        repeat(seq(',', choice($._expression, $.variadic_argument))),
-        optional(','),
-      )),
-      ')',
-    ),
-
     argument_list: $ => seq(
       '(',
       optional(seq(
-        choice($._expression, $.variadic_argument),
-        repeat(seq(',', choice($._expression, $.variadic_argument))),
+        commaSep1(choice($._expression, $._type_operand, $.variadic_argument)),
         optional(','),
       )),
       ')',
     ),
 
     selector_expression: $ => prec(PREC.primary, seq(
-      field('operand', choice($._expression, $._type_literal_receiver)),
+      field('operand', expressionOrTypeLiteral($)),
       '.',
       field('field', $._field_identifier),
     )),
 
-    _type_literal_receiver: $ => choice(
-      $.struct_type,
-      $.interface_type,
-      alias($._parenthesized_type_literal_receiver, $.parenthesized_type),
-    ),
-
-    _parenthesized_type_literal_receiver: $ => seq('(', $._type_literal_receiver, ')'),
-
-    index_expression: $ => prec(PREC.primary, prec.dynamic(1, seq(
+    index_expression: $ => prec(PREC.primary, seq(
       field('operand', $._expression),
       '[',
-      field('index', $._expression),
+      commaSep1(field('index', choice($._expression, $._type_operand))),
       optional(','),
       ']',
-    ))),
+    )),
 
     slice_expression: $ => prec(PREC.primary, seq(
       field('operand', $._expression),
@@ -757,35 +712,16 @@ module.exports = grammar({
       ')',
     )),
 
-    type_conversion_expression: $ => prec(PREC.primary, prec.dynamic(-1, seq(
-      field('type', $._type),
-      '(',
-      field('operand', $._expression),
-      optional(','),
-      ')',
-    ))),
-
-    type_instantiation_expression: $ => prec.dynamic(-1, seq(
-      field('type', choice($._type, $.selector_expression)),
-      '[',
-      commaSep1($._type),
-      optional(','),
-      ']',
-    )),
-
-    composite_literal: $ => prec(PREC.composite_literal, seq(
-      field('type', choice(
-        $.map_type,
-        $.slice_type,
-        $.array_type,
-        $.implicit_length_array_type,
-        $.struct_type,
-        $._type_identifier,
-        $.generic_type,
-        $.qualified_type,
+    composite_literal: $ => choice(
+      prec(PREC.primary, seq(
+        field('type', choice($.map_type, $.slice_type, $.array_type, $.struct_type)),
+        field('body', $.literal_value),
       )),
-      field('body', $.literal_value),
-    )),
+      prec(PREC.composite_literal, seq(
+        field('type', choice($.identifier, $.selector_expression, $.index_expression)),
+        field('body', $.literal_value),
+      )),
+    ),
 
     literal_value: $ => seq(
       '{',
@@ -811,8 +747,7 @@ module.exports = grammar({
 
     func_literal: $ => seq(
       'func',
-      field('parameters', $.parameter_list),
-      field('result', optional(choice($.parameter_list, $._simple_type))),
+      $._signature,
       field('body', $.block),
     ),
 
@@ -841,11 +776,11 @@ module.exports = grammar({
       ));
     },
 
-    qualified_type: $ => seq(
+    qualified_type: $ => prec('longer_type_name', seq(
       field('package', $._package_identifier),
       '.',
       field('name', $._type_identifier),
-    ),
+    )),
 
     // Accepting every non-ASCII character keeps Unicode letter tables out of the Wasm. Outside string and rune literals and
     // comments, valid Go uses such characters only in identifiers.
@@ -877,7 +812,7 @@ module.exports = grammar({
 
     escape_sequence: _ => token.immediate(/\\([^xuU0-7]|[0-7]{3}|x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8})/),
 
-    int_literal: _ => intLiteral,
+    int_literal: _ => token(intLiteral),
 
     float_literal: _ => token(floatLiteral),
 
@@ -885,10 +820,6 @@ module.exports = grammar({
 
     rune_literal: _ => /'(\\[^\n]|[^\\\n])[^'\n]*'/,
 
-    nil: _ => 'nil',
-    true: _ => 'true',
-    false: _ => 'false',
-    iota: _ => 'iota',
 
     // http://stackoverflow.com/questions/13014947/regex-to-match-a-c-style-multiline-comment/36328890#36328890
     comment: _ => token(choice(
@@ -901,6 +832,10 @@ module.exports = grammar({
     )),
   },
 });
+
+function expressionOrTypeLiteral($) {
+  return choice($._expression, $._type_literal, alias($._parenthesized_type_operand, $.parenthesized_type));
+}
 
 function caseClauses($, clause, finalClause) {
   return [
@@ -922,7 +857,7 @@ function typeCase($, final = false) {
 }
 
 function communicationCase($, final = false) {
-  return caseClause($, ['case', field('communication', choice($.send_statement, $.receive_statement)), ':'], final);
+  return caseClause($, ['case', field('communication', $._simple_statement), ':'], final);
 }
 
 function caseClause($, head, final) {
@@ -979,3 +914,4 @@ function commaSep1(rule) {
 function commaSep(rule) {
   return optional(commaSep1(rule));
 }
+

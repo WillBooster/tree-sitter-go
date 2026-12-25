@@ -64,7 +64,7 @@ var f = new(pkg.Type)
         (call_expression
           (identifier)
           (argument_list
-            (type_identifier))))))
+            (identifier))))))
   (var_declaration
     (var_spec
       (identifier)
@@ -72,9 +72,9 @@ var f = new(pkg.Type)
         (call_expression
           (identifier)
           (argument_list
-            (qualified_type
-              (package_identifier)
-              (type_identifier))))))))
+            (selector_expression
+              (identifier)
+              (field_identifier))))))))
 
 ================================================================================
 Shadowed builtins accept expressions and variadic calls
@@ -313,10 +313,9 @@ func indexed(new, make []func(int) int) {
             (identifier))
           (expression_list
             (call_expression
-              (identifier)
-              (type_arguments
-                (type_elem
-                  (type_identifier)))
+              (index_expression
+                (identifier)
+                (identifier))
               (argument_list
                 (int_literal)))))
         (assignment_statement
@@ -324,10 +323,9 @@ func indexed(new, make []func(int) int) {
             (identifier))
           (expression_list
             (call_expression
-              (identifier)
-              (type_arguments
-                (type_elem
-                  (type_identifier)))
+              (index_expression
+                (identifier)
+                (identifier))
               (argument_list
                 (interpreted_string_literal
                   (interpreted_string_literal_content))
@@ -338,10 +336,9 @@ func indexed(new, make []func(int) int) {
             (identifier))
           (expression_list
             (call_expression
-              (identifier)
-              (type_arguments
-                (type_elem
-                  (type_identifier)))
+              (index_expression
+                (identifier)
+                (identifier))
               (argument_list
                 (variadic_argument
                   (composite_literal

@@ -53,7 +53,7 @@ Outer: Inner: ; println(1)
     (block
       (statement_list
         (if_statement
-          (false)
+          (identifier)
           (block
             (statement_list
               (goto_statement
@@ -92,7 +92,7 @@ Outer: Inner: Last:
     (block
       (statement_list
         (if_statement
-          (false)
+          (identifier)
           (block
             (statement_list
               (goto_statement
@@ -140,7 +140,7 @@ func main() {
           (default_case
             (statement_list
               (if_statement
-                (false)
+                (identifier)
                 (block
                   (statement_list
                     (goto_statement
@@ -155,7 +155,7 @@ func main() {
           (default_case
             (statement_list
               (if_statement
-                (false)
+                (identifier)
                 (block
                   (statement_list
                     (goto_statement

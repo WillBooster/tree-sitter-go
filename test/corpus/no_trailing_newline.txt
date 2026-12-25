@@ -52,4 +52,5 @@ type Alias = []int
   (type_declaration
     (type_alias
       (type_identifier)
-      (slice_type (type_identifier)))))
+      (slice_type
+        (type_identifier)))))
