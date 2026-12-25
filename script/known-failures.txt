@@ -85,7 +85,6 @@ examples/go/test/import5.go
 examples/go/test/slice3err.go
 examples/go/test/switch2.go
 examples/go/test/syntax/chan.go
-examples/go/test/syntax/chan1.go
 examples/go/test/syntax/ddd.go
 examples/go/test/syntax/else.go
 examples/go/test/syntax/if.go
