@@ -921,6 +921,8 @@ func main() {
   ch <- -1
   ch <- <-in
   ch <- (x)
+  ch <- // comment
+    x
   x -= -y
   for ; ; x++ {
     y--
@@ -949,6 +951,10 @@ func main() {
           (identifier)
           (parenthesized_expression
             (identifier)))
+        (send_statement
+          (identifier)
+          (comment)
+          (identifier))
         (assignment_statement
           (expression_list
             (identifier))

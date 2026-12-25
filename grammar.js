@@ -632,17 +632,18 @@ module.exports = grammar({
       $.invalid_expression,
     ),
 
-    // No valid Go matches this rule. Go never reads a line break after an expression as white space, nor `x<-y` as a
+    // No valid Go needs this rule. Go never reads a line break after an expression as white space, nor `x<-y` as a
     // comparison, but a parser state skips or splits a token that it does not accept. Accepting these tokens after every
     // expression removes that difference between contexts, so the generator merges their states and the Wasm shrinks by a
-    // fifth. The low precedence lets every other rule win.
-    invalid_expression: $ => prec(-2, seq(
+    // fifth. The low precedence lets every other rule win where both apply. The rule must not end after `<-`: it would then
+    // accept the line break in `ch <-\n v`, which Go skips.
+    invalid_expression: $ => prec.left(-2, seq(
       $._expression,
       choice(
         automaticTerminator($),
         '++',
         '--',
-        '<-',
+        seq('<-', $._expression),
         ...assignmentOperators.filter(operator => operator !== '='),
       ),
     )),
