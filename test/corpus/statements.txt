@@ -969,3 +969,59 @@ func main() {
             (statement_list
               (dec_statement
                 (identifier)))))))))
+
+================================================================================
+Line breaks as semicolons in statement headers
+================================================================================
+
+package main
+
+func main() {
+  switch f()
+  {
+  }
+  if x := f()
+  x {
+  }
+  for i := 0
+  i < n
+  {
+  }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (package_clause
+    (package_identifier))
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (statement_list
+        (expression_switch_statement
+          (expression_statement
+            (call_expression
+              (identifier)
+              (argument_list))))
+        (if_statement
+          (short_var_declaration
+            (expression_list
+              (identifier))
+            (expression_list
+              (call_expression
+                (identifier)
+                (argument_list))))
+          (identifier)
+          (block))
+        (for_statement
+          (for_clause
+            (short_var_declaration
+              (expression_list
+                (identifier))
+              (expression_list
+                (int_literal)))
+            (binary_expression
+              (identifier)
+              (identifier)))
+          (block))))))
