@@ -494,7 +494,7 @@ package main
 func main() {
   _ = []a.b(c.d)
   _ = ([]a.b)(c.d)
-  _ = <-chan int(c) // conversion to channel type
+  _ = <-chan int(c) // receive from a conversion to a channel type
   <-(chan int(c)) // receive statement
   // These type conversions cannot be distinguished from call expressions
   T(x)
