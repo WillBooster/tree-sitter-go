@@ -847,8 +847,8 @@ module.exports = grammar({
       field('name', $._type_identifier),
     ),
 
-    // Accepting every non-ASCII character keeps Unicode letter tables out of the Wasm. Outside strings and comments, valid
-    // Go uses such characters only in identifiers.
+    // Accepting every non-ASCII character keeps Unicode letter tables out of the Wasm. Outside string and rune literals and
+    // comments, valid Go uses such characters only in identifiers.
     identifier: _ => /[_a-zA-Z\u{80}-\u{10FFFF}][_a-zA-Z0-9\u{80}-\u{10FFFF}]*/u,
 
     _type_identifier: $ => alias($.identifier, $.type_identifier),
