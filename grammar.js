@@ -153,11 +153,11 @@ module.exports = grammar({
 
     const_spec: $ => $._value_spec,
 
-    _value_spec: $ => prec.right(seq(
+    _value_spec: $ => seq(
       commaSep1(field('name', $.identifier)),
       field('type', optional($._type)),
       optional(seq('=', field('value', $.expression_list))),
-    )),
+    ),
 
     var_declaration: $ => seq(
       'var',
@@ -281,12 +281,12 @@ module.exports = grammar({
       alias($._receive_channel_type, $.channel_type),
     ),
 
-    _receive_channel_type: $ => prec(PREC.unary, seq('<-', 'chan', field('value', $._type))),
+    _receive_channel_type: $ => seq('<-', 'chan', field('value', $._type)),
 
     _non_receive_simple_type: $ => choice(
       prec('type_name', $._type_identifier),
       $.generic_type,
-      prec('type_name', $.qualified_type),
+      $.qualified_type,
       $.pointer_type,
       $._type_literal,
     ),
@@ -301,17 +301,17 @@ module.exports = grammar({
       $.function_type,
     ),
 
-    generic_type: $ => prec.dynamic(1, prec('longer_type_name', seq(
+    generic_type: $ => prec.dynamic(1, seq(
       field('type', choice($._type_identifier, $.qualified_type)),
       field('type_arguments', $.type_arguments),
-    ))),
+    )),
 
-    type_arguments: $ => prec('longer_type_name', seq(
+    type_arguments: $ => seq(
       '[',
       commaSep1($._type),
       optional(','),
       ']',
-    )),
+    ),
 
     pointer_type: $ => prec(PREC.unary, seq('*', $._type)),
 
