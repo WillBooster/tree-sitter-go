@@ -463,7 +463,7 @@ const a1 = [...]int{1, 2, 3}
       (identifier)
       (expression_list
         (composite_literal
-          (implicit_length_array_type
+          (array_type
             (type_identifier))
           (literal_value
             (literal_element
@@ -540,7 +540,7 @@ const g1 = Foo[float64, Bar[int]] { }
       (identifier)
       (expression_list
         (composite_literal
-          (type_identifier)
+          (identifier)
           (literal_value
             (keyed_element
               (literal_element
@@ -575,26 +575,21 @@ const g1 = Foo[float64, Bar[int]] { }
       (identifier)
       (expression_list
         (composite_literal
-          (qualified_type
-            (package_identifier)
-            (type_identifier))
+          (selector_expression
+            (identifier)
+            (field_identifier))
           (literal_value)))))
   (const_declaration
     (const_spec
       (identifier)
       (expression_list
         (composite_literal
-          (generic_type
-            (type_identifier)
-            (type_arguments
-              (type_elem
-                (type_identifier))
-              (type_elem
-                (generic_type
-                  (type_identifier)
-                  (type_arguments
-                    (type_elem
-                      (type_identifier)))))))
+          (index_expression
+            (identifier)
+            (identifier)
+            (index_expression
+              (identifier)
+              (identifier)))
           (literal_value))))))
 
 ================================================================================

@@ -119,100 +119,86 @@ func main() {
       (statement_list
         (expression_statement
           (call_expression
-            (identifier)
-            (type_arguments
-              (type_elem
-                (type_identifier)))
+            (index_expression
+              (identifier)
+              (identifier))
             (argument_list
               (identifier))))
         (expression_statement
           (call_expression
-            (identifier)
-            (type_arguments
-              (type_elem
-                (type_identifier))
-              (type_elem
-                (type_identifier)))
+            (index_expression
+              (identifier)
+              (identifier)
+              (identifier))
             (argument_list
               (identifier))))
         (expression_statement
           (call_expression
-            (identifier)
-            (type_arguments
-              (type_elem
-                (generic_type
-                  (type_identifier)
-                  (type_arguments
-                    (type_elem
-                      (type_identifier)))))
-              (type_elem
-                (type_identifier)))
+            (index_expression
+              (identifier)
+              (index_expression
+                (identifier)
+                (identifier))
+              (identifier))
             (argument_list
               (index_expression
                 (identifier)
                 (identifier)))))
         (expression_statement
           (call_expression
-            (selector_expression
-              (identifier)
-              (field_identifier))
-            (type_arguments
-              (type_elem
-                (type_identifier)))
-            (argument_list
-              (int_literal))))
-        (expression_statement
-          (call_expression
-            (parenthesized_expression
+            (index_expression
+              (selector_expression
+                (identifier)
+                (field_identifier))
               (identifier))
-            (type_arguments
-              (type_elem
-                (type_identifier)))
             (argument_list
               (int_literal))))
         (expression_statement
           (call_expression
-            (parenthesized_expression
+            (index_expression
               (parenthesized_expression
-                (selector_expression
-                  (identifier)
-                  (field_identifier))))
-            (type_arguments
-              (type_elem
-                (type_identifier)))
+                (identifier))
+              (identifier))
             (argument_list
               (int_literal))))
         (expression_statement
           (call_expression
-            (identifier)
-            (type_arguments
-              (type_elem
-                (slice_type
-                  (type_identifier))))
+            (index_expression
+              (parenthesized_expression
+                (parenthesized_expression
+                  (selector_expression
+                    (identifier)
+                    (field_identifier))))
+              (identifier))
+            (argument_list
+              (int_literal))))
+        (expression_statement
+          (call_expression
+            (index_expression
+              (identifier)
+              (slice_type
+                (type_identifier)))
             (argument_list
               (identifier))))
         (expression_statement
           (call_expression
-            (identifier)
-            (type_arguments
-              (type_elem
-                (type_identifier)))
+            (index_expression
+              (identifier)
+              (identifier))
             (argument_list)))
         (expression_statement
           (call_expression
-            (identifier)
-            (type_arguments
-              (type_elem
-                (type_identifier)))
+            (index_expression
+              (identifier)
+              (identifier))
             (argument_list
               (identifier)
               (identifier))))
         (expression_statement
           (call_expression
-            (identifier)
-            (type_arguments
-              (type_elem
-                (type_identifier)))
+            (index_expression
+              (identifier)
+              (identifier))
             (argument_list
               (variadic_argument
                 (identifier)))))
@@ -239,10 +225,9 @@ func main() {
           (call_expression
             (index_expression
               (call_expression
-                (identifier)
-                (type_arguments
-                  (type_elem
-                    (type_identifier)))
+                (index_expression
+                  (identifier)
+                  (identifier))
                 (argument_list
                   (identifier)))
               (identifier))
@@ -250,14 +235,13 @@ func main() {
               (identifier))))
         (expression_statement
           (call_expression
-            (selector_expression
+            (index_expression
               (selector_expression
-                (identifier)
+                (selector_expression
+                  (identifier)
+                  (field_identifier))
                 (field_identifier))
-              (field_identifier))
-            (type_arguments
-              (type_elem
-                (type_identifier)))
+              (identifier))
             (argument_list
               (identifier))))
         (expression_statement
@@ -280,14 +264,14 @@ func main() {
           (expression_list
             (identifier))
           (expression_list
-            (type_conversion_expression
+            (call_expression
               (slice_type
                 (generic_type
                   (type_identifier)
                   (type_arguments
-                    (type_elem
-                      (type_identifier)))))
-              (identifier))))))))
+                    (type_identifier))))
+              (argument_list
+                (identifier)))))))))
 
 ================================================================================
 Calls to 'make' and 'new'
@@ -533,43 +517,48 @@ func main() {
           (expression_list
             (identifier))
           (expression_list
-            (type_conversion_expression
+            (call_expression
               (slice_type
                 (qualified_type
                   (package_identifier)
                   (type_identifier)))
-              (selector_expression
-                (identifier)
-                (field_identifier)))))
+              (argument_list
+                (selector_expression
+                  (identifier)
+                  (field_identifier))))))
         (assignment_statement
           (expression_list
             (identifier))
           (expression_list
-            (type_conversion_expression
+            (call_expression
               (parenthesized_type
                 (slice_type
                   (qualified_type
                     (package_identifier)
                     (type_identifier))))
-              (selector_expression
-                (identifier)
-                (field_identifier)))))
+              (argument_list
+                (selector_expression
+                  (identifier)
+                  (field_identifier))))))
         (assignment_statement
           (expression_list
             (identifier))
           (expression_list
-            (type_conversion_expression
-              (channel_type
-                (type_identifier))
-              (identifier))))
+            (unary_expression
+              (call_expression
+                (channel_type
+                  (type_identifier))
+                (argument_list
+                  (identifier))))))
         (comment)
         (expression_statement
           (unary_expression
             (parenthesized_expression
-              (type_conversion_expression
+              (call_expression
                 (channel_type
                   (type_identifier))
-                (identifier)))))
+                (argument_list
+                  (identifier))))))
         (comment)
         (comment)
         (expression_statement

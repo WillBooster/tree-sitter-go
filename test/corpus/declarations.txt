@@ -109,7 +109,7 @@ const (
     (const_spec
       (identifier)
       (expression_list
-        (iota)))
+        (identifier)))
     (const_spec
       (identifier))
     (const_spec
@@ -319,20 +319,17 @@ func f4() ([]string, int, map[int]int, error) {}
           (generic_type
             (type_identifier)
             (type_arguments
-              (type_elem
-                (generic_type
-                  (type_identifier)
-                  (type_arguments
-                    (type_elem
-                      (type_identifier))))))))))
+              (generic_type
+                (type_identifier)
+                (type_arguments
+                  (type_identifier))))))))
     (parameter_list
       (parameter_declaration
         (identifier)
         (generic_type
           (type_identifier)
           (type_arguments
-            (type_elem
-              (type_identifier))))))
+            (type_identifier)))))
     (block))
   (function_declaration
     (identifier)
@@ -352,20 +349,17 @@ func f4() ([]string, int, map[int]int, error) {}
           (generic_type
             (type_identifier)
             (type_arguments
-              (type_elem
-                (generic_type
-                  (type_identifier)
-                  (type_arguments
-                    (type_elem
-                      (type_identifier))))))))))
+              (generic_type
+                (type_identifier)
+                (type_arguments
+                  (type_identifier))))))))
     (parameter_list
       (parameter_declaration
         (identifier)
         (generic_type
           (type_identifier)
           (type_arguments
-            (type_elem
-              (type_identifier))))))
+            (type_identifier)))))
     (block))
   (function_declaration
     (identifier)
@@ -377,8 +371,7 @@ func f4() ([]string, int, map[int]int, error) {}
             (package_identifier)
             (type_identifier))
           (type_arguments
-            (type_elem
-              (type_identifier))))))
+            (type_identifier)))))
     (block))
   (function_declaration
     (identifier)

@@ -512,7 +512,7 @@ func main() {
         (expression_switch_statement
           (expression_case
             value: (expression_list
-              (true))
+              (identifier))
             (statement_list
               (return_statement))))
         (expression_switch_statement
@@ -666,11 +666,12 @@ func main() {
       (statement_list
         (select_statement
           (communication_case
-            communication: (receive_statement
+            communication: (short_var_declaration
               left: (expression_list
                 (identifier))
-              right: (unary_expression
-                operand: (identifier)))
+              right: (expression_list
+                (unary_expression
+                  operand: (identifier))))
             (statement_list
               (expression_statement
                 (call_expression
@@ -688,8 +689,8 @@ func main() {
                   arguments: (argument_list
                     (int_literal))))))
           (communication_case
-            communication: (receive_statement
-              right: (unary_expression
+            communication: (expression_statement
+              (unary_expression
                 operand: (call_expression
                   function: (selector_expression
                     operand: (identifier)
@@ -902,7 +903,7 @@ x := T { a: b }
       (identifier))
     (expression_list
       (composite_literal
-        (type_identifier)
+        (identifier)
         (literal_value
           (keyed_element
             (literal_element

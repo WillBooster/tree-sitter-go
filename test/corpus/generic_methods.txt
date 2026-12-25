@@ -21,8 +21,7 @@ func After() {}
         (generic_type
           (type_identifier)
           (type_arguments
-            (type_elem
-              (type_identifier))))))
+            (type_identifier)))))
     (field_identifier)
     (type_parameter_list
       (type_parameter_declaration
@@ -40,18 +39,15 @@ func After() {}
     (generic_type
       (type_identifier)
       (type_arguments
-        (type_elem
-          (type_identifier))))
+        (type_identifier)))
     (block
       (statement_list
         (return_statement
           (expression_list
             (composite_literal
-              (generic_type
-                (type_identifier)
-                (type_arguments
-                  (type_elem
-                    (type_identifier))))
+              (index_expression
+                (identifier)
+                (identifier))
               (literal_value
                 (literal_element
                   (call_expression
@@ -68,8 +64,7 @@ func After() {}
           (generic_type
             (type_identifier)
             (type_arguments
-              (type_elem
-                (type_identifier)))))))
+              (type_identifier))))))
     (field_identifier)
     (type_parameter_list
       (type_parameter_declaration
@@ -91,10 +86,8 @@ func After() {}
         (generic_type
           (type_identifier)
           (type_arguments
-            (type_elem
-              (type_identifier))
-            (type_elem
-              (type_identifier))))))
+            (type_identifier)
+            (type_identifier)))))
     (field_identifier)
     (type_parameter_list
       (type_parameter_declaration

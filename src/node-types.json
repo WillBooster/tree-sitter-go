@@ -16,10 +16,6 @@
         "named": true
       },
       {
-        "type": "false",
-        "named": true
-      },
-      {
         "type": "float_literal",
         "named": true
       },
@@ -48,14 +44,6 @@
         "named": true
       },
       {
-        "type": "iota",
-        "named": true
-      },
-      {
-        "type": "nil",
-        "named": true
-      },
-      {
         "type": "parenthesized_expression",
         "named": true
       },
@@ -76,19 +64,7 @@
         "named": true
       },
       {
-        "type": "true",
-        "named": true
-      },
-      {
         "type": "type_assertion_expression",
-        "named": true
-      },
-      {
-        "type": "type_conversion_expression",
-        "named": true
-      },
-      {
-        "type": "type_instantiation_expression",
         "named": true
       },
       {
@@ -153,10 +129,6 @@
       },
       {
         "type": "map_type",
-        "named": true
-      },
-      {
-        "type": "negated_type",
         "named": true
       },
       {
@@ -276,11 +248,39 @@
           "named": true
         },
         {
-          "type": "_simple_type",
+          "type": "array_type",
+          "named": true
+        },
+        {
+          "type": "channel_type",
+          "named": true
+        },
+        {
+          "type": "function_type",
+          "named": true
+        },
+        {
+          "type": "interface_type",
+          "named": true
+        },
+        {
+          "type": "map_type",
           "named": true
         },
         {
           "type": "parenthesized_type",
+          "named": true
+        },
+        {
+          "type": "pointer_type",
+          "named": true
+        },
+        {
+          "type": "slice_type",
+          "named": true
+        },
+        {
+          "type": "struct_type",
           "named": true
         },
         {
@@ -312,6 +312,10 @@
         "multiple": false,
         "required": true,
         "types": [
+          {
+            "type": "...",
+            "named": false
+          },
           {
             "type": "_expression",
             "named": true
@@ -559,15 +563,37 @@
           {
             "type": "_expression",
             "named": true
-          }
-        ]
-      },
-      "type_arguments": {
-        "multiple": false,
-        "required": false,
-        "types": [
+          },
           {
-            "type": "type_arguments",
+            "type": "array_type",
+            "named": true
+          },
+          {
+            "type": "channel_type",
+            "named": true
+          },
+          {
+            "type": "function_type",
+            "named": true
+          },
+          {
+            "type": "interface_type",
+            "named": true
+          },
+          {
+            "type": "map_type",
+            "named": true
+          },
+          {
+            "type": "parenthesized_type",
+            "named": true
+          },
+          {
+            "type": "slice_type",
+            "named": true
+          },
+          {
+            "type": "struct_type",
             "named": true
           }
         ]
@@ -603,11 +629,7 @@
         "required": true,
         "types": [
           {
-            "type": "receive_statement",
-            "named": true
-          },
-          {
-            "type": "send_statement",
+            "type": "_simple_statement",
             "named": true
           }
         ]
@@ -647,11 +669,11 @@
             "named": true
           },
           {
-            "type": "generic_type",
+            "type": "identifier",
             "named": true
           },
           {
-            "type": "implicit_length_array_type",
+            "type": "index_expression",
             "named": true
           },
           {
@@ -659,7 +681,7 @@
             "named": true
           },
           {
-            "type": "qualified_type",
+            "type": "selector_expression",
             "named": true
           },
           {
@@ -668,10 +690,6 @@
           },
           {
             "type": "struct_type",
-            "named": true
-          },
-          {
-            "type": "type_identifier",
             "named": true
           }
         ]
@@ -705,10 +723,6 @@
         "multiple": true,
         "required": true,
         "types": [
-          {
-            "type": ",",
-            "named": false
-          },
           {
             "type": "identifier",
             "named": true
@@ -1184,10 +1198,6 @@
         "required": true,
         "types": [
           {
-            "type": "negated_type",
-            "named": true
-          },
-          {
             "type": "qualified_type",
             "named": true
           },
@@ -1290,26 +1300,6 @@
     }
   },
   {
-    "type": "implicit_length_array_type",
-    "named": true,
-    "fields": {
-      "element": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "_simple_type",
-            "named": true
-          },
-          {
-            "type": "parenthesized_type",
-            "named": true
-          }
-        ]
-      }
-    }
-  },
-  {
     "type": "import_declaration",
     "named": true,
     "fields": {},
@@ -1405,11 +1395,47 @@
     "named": true,
     "fields": {
       "index": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
           {
             "type": "_expression",
+            "named": true
+          },
+          {
+            "type": "array_type",
+            "named": true
+          },
+          {
+            "type": "channel_type",
+            "named": true
+          },
+          {
+            "type": "function_type",
+            "named": true
+          },
+          {
+            "type": "interface_type",
+            "named": true
+          },
+          {
+            "type": "map_type",
+            "named": true
+          },
+          {
+            "type": "parenthesized_type",
+            "named": true
+          },
+          {
+            "type": "pointer_type",
+            "named": true
+          },
+          {
+            "type": "slice_type",
+            "named": true
+          },
+          {
+            "type": "struct_type",
             "named": true
           }
         ]
@@ -1978,32 +2004,6 @@
     }
   },
   {
-    "type": "receive_statement",
-    "named": true,
-    "fields": {
-      "left": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "expression_list",
-            "named": true
-          }
-        ]
-      },
-      "right": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "_expression",
-            "named": true
-          }
-        ]
-      }
-    }
-  },
-  {
     "type": "return_statement",
     "named": true,
     "fields": {},
@@ -2060,11 +2060,31 @@
             "named": true
           },
           {
+            "type": "array_type",
+            "named": true
+          },
+          {
+            "type": "channel_type",
+            "named": true
+          },
+          {
+            "type": "function_type",
+            "named": true
+          },
+          {
             "type": "interface_type",
             "named": true
           },
           {
+            "type": "map_type",
+            "named": true
+          },
+          {
             "type": "parenthesized_type",
+            "named": true
+          },
+          {
+            "type": "slice_type",
             "named": true
           },
           {
@@ -2384,7 +2404,11 @@
       "required": true,
       "types": [
         {
-          "type": "type_elem",
+          "type": "_simple_type",
+          "named": true
+        },
+        {
+          "type": "parenthesized_type",
           "named": true
         }
       ]
@@ -2467,40 +2491,14 @@
           "named": true
         },
         {
+          "type": "negated_type",
+          "named": true
+        },
+        {
           "type": "parenthesized_type",
           "named": true
         }
       ]
-    }
-  },
-  {
-    "type": "type_conversion_expression",
-    "named": true,
-    "fields": {
-      "operand": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "_expression",
-            "named": true
-          }
-        ]
-      },
-      "type": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "_simple_type",
-            "named": true
-          },
-          {
-            "type": "parenthesized_type",
-            "named": true
-          }
-        ]
-      }
     }
   },
   {
@@ -2539,41 +2537,7 @@
           "named": true
         },
         {
-          "type": "parenthesized_type",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "type_instantiation_expression",
-    "named": true,
-    "fields": {
-      "type": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "_simple_type",
-            "named": true
-          },
-          {
-            "type": "parenthesized_type",
-            "named": true
-          },
-          {
-            "type": "selector_expression",
-            "named": true
-          }
-        ]
-      }
-    },
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "_simple_type",
+          "type": "negated_type",
           "named": true
         },
         {
@@ -3113,10 +3077,6 @@
     "named": false
   },
   {
-    "type": "false",
-    "named": true
-  },
-  {
     "type": "field_identifier",
     "named": true
   },
@@ -3169,20 +3129,12 @@
     "named": true
   },
   {
-    "type": "iota",
-    "named": true
-  },
-  {
     "type": "label_name",
     "named": true
   },
   {
     "type": "map",
     "named": false
-  },
-  {
-    "type": "nil",
-    "named": true
   },
   {
     "type": "package",
@@ -3219,10 +3171,6 @@
   {
     "type": "switch",
     "named": false
-  },
-  {
-    "type": "true",
-    "named": true
   },
   {
     "type": "type",

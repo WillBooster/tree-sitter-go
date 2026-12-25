@@ -25,32 +25,35 @@ func main() {
             (identifier))
           (expression_list
             (unary_expression
-              (type_conversion_expression
+              (call_expression
                 (parenthesized_type
                   (pointer_type
                     (slice_type
                       (type_identifier))))
-                (identifier)))))
+                (argument_list
+                  (identifier))))))
         (assignment_statement
           (expression_list
             (identifier))
           (expression_list
             (unary_expression
               (unary_expression
-                (type_conversion_expression
+                (call_expression
                   (parenthesized_type
                     (pointer_type
                       (pointer_type
                         (slice_type
                           (type_identifier)))))
-                  (identifier))))))
+                  (argument_list
+                    (identifier)))))))
         (assignment_statement
           (expression_list
             (identifier))
           (expression_list
-            (type_conversion_expression
+            (call_expression
               (parenthesized_type
                 (pointer_type
                   (slice_type
                     (type_identifier))))
-              (identifier))))))))
+              (argument_list
+                (identifier)))))))))

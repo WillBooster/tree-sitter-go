@@ -139,19 +139,16 @@ type g2[T, U any, V interface{}, W Foo[Bar[T]]] struct {}
             (generic_type
               (type_identifier)
               (type_arguments
-                (type_elem
-                  (type_identifier)))))
+                (type_identifier))))
           (field_declaration
             (field_identifier)
             (generic_type
               (type_identifier)
               (type_arguments
-                (type_elem
-                  (generic_type
-                    (type_identifier)
-                    (type_arguments
-                      (type_elem
-                        (type_identifier))))))))))))
+                (generic_type
+                  (type_identifier)
+                  (type_arguments
+                    (type_identifier))))))))))
   (type_declaration
     (type_spec
       (type_identifier)
@@ -171,12 +168,10 @@ type g2[T, U any, V interface{}, W Foo[Bar[T]]] struct {}
             (generic_type
               (type_identifier)
               (type_arguments
-                (type_elem
-                  (generic_type
-                    (type_identifier)
-                    (type_arguments
-                      (type_elem
-                        (type_identifier))))))))))
+                (generic_type
+                  (type_identifier)
+                  (type_arguments
+                    (type_identifier))))))))
       (struct_type
         (field_declaration_list)))))
 
@@ -524,9 +519,230 @@ type G3[T any, C Constraint] = G4[T, string, C]
       (generic_type
         (type_identifier)
         (type_arguments
-          (type_elem
-            (type_identifier))
-          (type_elem
-            (type_identifier))
-          (type_elem
-            (type_identifier)))))))
+          (type_identifier)
+          (type_identifier)
+          (type_identifier))))))
+
+============================================
+Parameter lists with many names
+============================================
+
+package main
+
+func f(a, b, c, d, e, f, g, h, i, j, k, l int, m T)
+func f(a, b, c, d, e, f, g, h, i, j, k, l)
+
+---
+
+(source_file
+  (package_clause
+    (package_identifier))
+  (function_declaration
+    (identifier)
+    (parameter_list
+      (parameter_declaration
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (type_identifier))
+      (parameter_declaration
+        (identifier)
+        (type_identifier))))
+  (function_declaration
+    (identifier)
+    (parameter_list
+      (parameter_declaration
+        (type_identifier))
+      (parameter_declaration
+        (type_identifier))
+      (parameter_declaration
+        (type_identifier))
+      (parameter_declaration
+        (type_identifier))
+      (parameter_declaration
+        (type_identifier))
+      (parameter_declaration
+        (type_identifier))
+      (parameter_declaration
+        (type_identifier))
+      (parameter_declaration
+        (type_identifier))
+      (parameter_declaration
+        (type_identifier))
+      (parameter_declaration
+        (type_identifier))
+      (parameter_declaration
+        (type_identifier))
+      (parameter_declaration
+        (type_identifier)))))
+
+============================================
+Send-only channels of channels
+:cst
+============================================
+
+package main
+
+type T chan<- chan int
+
+---
+
+1:0  - 4:0    source_file
+1:0  - 1:12     package_clause
+1:0  - 1:7        "package"
+1:8  - 1:12       package_identifier `main`
+3:0  - 3:22     type_declaration
+3:0  - 3:4        "type"
+3:5  - 3:22       type_spec
+3:5  - 3:6          name: type_identifier `T`
+3:7  - 3:22         type: channel_type
+3:7  - 3:11           "chan"
+3:11 - 3:13           "<-"
+3:14 - 3:22           value: channel_type
+3:14 - 3:18             "chan"
+3:19 - 3:22             value: type_identifier `int`
+
+============================================
+Embedded generic fields before other fields
+============================================
+
+package main
+
+type T struct {
+  A[int]
+  B[string]
+  *c.D[int]
+  e [n]F
+}
+
+---
+
+(source_file
+  (package_clause
+    (package_identifier))
+  (type_declaration
+    (type_spec
+      (type_identifier)
+      (struct_type
+        (field_declaration_list
+          (field_declaration
+            (generic_type
+              (type_identifier)
+              (type_arguments
+                (type_identifier))))
+          (field_declaration
+            (generic_type
+              (type_identifier)
+              (type_arguments
+                (type_identifier))))
+          (field_declaration
+            (pointer_type
+              (generic_type
+                (qualified_type
+                  (package_identifier)
+                  (type_identifier))
+                (type_arguments
+                  (type_identifier)))))
+          (field_declaration
+            (field_identifier)
+            (array_type
+              (identifier)
+              (type_identifier))))))))
+
+============================================
+Array lengths that resemble type parameters
+============================================
+
+package main
+
+type T [n * m]byte
+type T [len(x)]byte
+type T[P *C,] byte
+type T[P interface{ *C }] byte
+
+---
+
+(source_file
+  (package_clause
+    (package_identifier))
+  (type_declaration
+    (type_spec
+      (type_identifier)
+      (array_type
+        (binary_expression
+          (identifier)
+          (identifier))
+        (type_identifier))))
+  (type_declaration
+    (type_spec
+      (type_identifier)
+      (array_type
+        (call_expression
+          (identifier)
+          (argument_list
+            (identifier)))
+        (type_identifier))))
+  (type_declaration
+    (type_spec
+      (type_identifier)
+      (type_parameter_list
+        (type_parameter_declaration
+          (identifier)
+          (type_constraint
+            (pointer_type
+              (type_identifier)))))
+      (type_identifier)))
+  (type_declaration
+    (type_spec
+      (type_identifier)
+      (type_parameter_list
+        (type_parameter_declaration
+          (identifier)
+          (type_constraint
+            (interface_type
+              (type_elem
+                (pointer_type
+                  (type_identifier)))))))
+      (type_identifier))))
+
+============================================
+Constraints with approximate generic types
+============================================
+
+package main
+
+type T[E ~a.B[int] | ~[]E] struct{}
+
+---
+
+(source_file
+  (package_clause
+    (package_identifier))
+  (type_declaration
+    (type_spec
+      (type_identifier)
+      (type_parameter_list
+        (type_parameter_declaration
+          (identifier)
+          (type_constraint
+            (negated_type
+              (generic_type
+                (qualified_type
+                  (package_identifier)
+                  (type_identifier))
+                (type_arguments
+                  (type_identifier))))
+            (negated_type
+              (slice_type
+                (type_identifier))))))
+      (struct_type
+        (field_declaration_list)))))
