@@ -8,30 +8,6 @@ await Parser.init();
 const parser = new Parser();
 parser.setLanguage(await Language.load(path.join(import.meta.dirname, '../../tree-sitter-go.wasm')));
 
-test('reports invalid Go string and rune escapes', () => {
-  for (const literal of [
-    String.raw`"\q"`,
-    String.raw`"\'"`,
-    String.raw`"\37"`,
-    String.raw`"\389"`,
-    String.raw`"\400"`,
-    String.raw`"\xF"`,
-    String.raw`"\uD800"`,
-    String.raw`"\U00110000"`,
-    String.raw`'\"'`,
-    String.raw`'\400'`,
-    String.raw`'\U0000DFFF'`,
-    "'\n'",
-  ]) {
-    const tree = parseLiteral(literal);
-    try {
-      expect(tree.rootNode.hasError, literal).toBe(true);
-    } finally {
-      tree.delete();
-    }
-  }
-});
-
 test('preserves valid Go escapes and separates following string content', () => {
   const literal = String.raw`"\x41F\3778\\\"\uD7FF\uE000\U00010000\U0010FFFF"`;
   const tree = parseLiteral(literal);

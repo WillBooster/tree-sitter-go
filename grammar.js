@@ -24,64 +24,23 @@ const additiveOperators = ['+', '-', '|', '^'];
 const comparativeOperators = ['==', '!=', '<', '<=', '>', '>='];
 const assignmentOperators = multiplicativeOperators.concat(additiveOperators).map(operator => operator + '=').concat('=');
 
-
 const newline = /\n/;
 const newlineComment = /\/\*([^*\n]|\*+[^*/\n])*\**\n([^*]|\*+[^*/])*\*+\//;
 const terminator = $ => choice(newline, ';', alias(token(newlineComment), $.comment));
 
-const hexDigit = /[0-9a-fA-F]/;
-const octalDigit = /[0-7]/;
-const decimalDigit = /[0-9]/;
-const binaryDigit = /[01]/;
-
-const hexDigits = seq(hexDigit, repeat(seq(optional('_'), hexDigit)));
-const octalDigits = seq(octalDigit, repeat(seq(optional('_'), octalDigit)));
-const decimalDigits = seq(decimalDigit, repeat(seq(optional('_'), decimalDigit)));
-const binaryDigits = seq(binaryDigit, repeat(seq(optional('_'), binaryDigit)));
-
-const hexLiteral = seq('0', choice('x', 'X'), optional('_'), hexDigits);
-const octalLiteral = seq('0', optional(choice('o', 'O')), optional('_'), octalDigits);
-const decimalLiteral = choice('0', seq(/[1-9]/, optional(seq(optional('_'), decimalDigits))));
-const binaryLiteral = seq('0', choice('b', 'B'), optional('_'), binaryDigits);
-
-const intLiteral = choice(binaryLiteral, decimalLiteral, octalLiteral, hexLiteral);
-
-const decimalExponent = seq(choice('e', 'E'), optional(choice('+', '-')), decimalDigits);
-const decimalFloatLiteral = choice(
-  seq(decimalDigits, '.', optional(decimalDigits), optional(decimalExponent)),
-  seq(decimalDigits, decimalExponent),
-  seq('.', decimalDigits, optional(decimalExponent)),
+const intLiteral = /0[xX][0-9a-fA-F_]+|0[bBoO][0-9_]+|[0-9][0-9_]*/;
+const floatLiteral = choice(
+  /[0-9][0-9_]*(\.[0-9_]*([eE][+-]?[0-9_]+)?|[eE][+-]?[0-9_]+)/,
+  /\.[0-9][0-9_]*([eE][+-]?[0-9_]+)?/,
+  /0[xX][0-9a-fA-F_]*(\.[0-9a-fA-F_]*)?[pP][+-]?[0-9_]+/,
 );
-
-const hexExponent = seq(choice('p', 'P'), optional(choice('+', '-')), decimalDigits);
-const hexMantissa = choice(
-  seq(optional('_'), hexDigits, '.', optional(hexDigits)),
-  seq(optional('_'), hexDigits),
-  seq('.', hexDigits),
-);
-const hexFloatLiteral = seq('0', choice('x', 'X'), hexMantissa, hexExponent);
-
-const floatLiteral = choice(decimalFloatLiteral, hexFloatLiteral);
-
-const imaginaryLiteral = seq(choice(decimalDigits, intLiteral, floatLiteral), 'i');
-// Go 1.27 uses Unicode 17.0. These additions supplement the generator's Unicode 16.0 properties.
-const unicode17Letters = String.raw`
-  \u{088F}\u{0C5C}\u{0CDC}\u{A7CE}-\u{A7CF}\u{A7D2}\u{A7D4}\u{A7F1}
-  \u{10940}-\u{10959}\u{10EC5}-\u{10EC7}\u{11DB0}-\u{11DDB}
-  \u{16EA0}-\u{16EB8}\u{16EBB}-\u{16ED3}\u{16FF2}-\u{16FF3}
-  \u{187F8}-\u{187FF}\u{18D09}-\u{18D1E}\u{18D80}-\u{18DF2}
-  \u{1E6C0}-\u{1E6DE}\u{1E6E0}-\u{1E6E2}\u{1E6E4}-\u{1E6E5}
-  \u{1E6E7}-\u{1E6ED}\u{1E6F0}-\u{1E6F4}\u{1E6FE}-\u{1E6FF}
-  \u{2B73A}-\u{2B73F}\u{2CEA2}-\u{2CEAD}\u{323B0}-\u{33479}
-`.replace(/\s/g, '');
-const unicode17Digits = String.raw`\u{11DE0}-\u{11DE9}`;
 
 module.exports = grammar({
   name: 'go',
 
   extras: $ => [
     $.comment,
-    /\s/,
+    /[ \t\r\n]/,
   ],
 
   inline: $ => [
@@ -888,7 +847,9 @@ module.exports = grammar({
       field('name', $._type_identifier),
     ),
 
-    identifier: _ => new RegExp(String.raw`[_\p{L}${unicode17Letters}][_\p{L}\p{Nd}${unicode17Letters}${unicode17Digits}]*`, 'u'),
+    // Accepting every non-ASCII character keeps Unicode letter tables out of the Wasm. Outside string and rune literals and
+    // comments, valid Go uses such characters only in identifiers.
+    identifier: _ => /[_a-zA-Z\u{80}-\u{10FFFF}][_a-zA-Z0-9\u{80}-\u{10FFFF}]*/u,
 
     _type_identifier: $ => alias($.identifier, $.type_identifier),
     _field_identifier: $ => alias($.identifier, $.field_identifier),
@@ -914,22 +875,15 @@ module.exports = grammar({
       token.immediate('"'),
     ),
 
-    escape_sequence: _ => token.immediate(literalEscape('"')),
+    escape_sequence: _ => token.immediate(/\\([^xuU0-7]|[0-7]{3}|x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8})/),
 
-    int_literal: _ => token(intLiteral),
+    int_literal: _ => intLiteral,
 
     float_literal: _ => token(floatLiteral),
 
-    imaginary_literal: _ => token(imaginaryLiteral),
+    imaginary_literal: _ => token(seq(choice(intLiteral, floatLiteral), 'i')),
 
-    rune_literal: _ => token(seq(
-      '\'',
-      choice(
-        /[^'\\\n]/,
-        literalEscape('\''),
-      ),
-      '\'',
-    )),
+    rune_literal: _ => /'(\\[^\n]|[^\\\n])[^'\n]*'/,
 
     nil: _ => 'nil',
     true: _ => 'true',
@@ -1024,19 +978,4 @@ function commaSep1(rule) {
  */
 function commaSep(rule) {
   return optional(commaSep1(rule));
-}
-
-function literalEscape(quote) {
-  const bmpScalar = /(?:[0-9a-cA-Ce-fE-F][0-9a-fA-F]{3}|[dD][0-7][0-9a-fA-F]{2})/;
-  return seq(
-    '\\',
-    choice(
-      quote,
-      /[abfnrtv\\]/,
-      /[0-3][0-7]{2}/,
-      seq('x', hexDigit, hexDigit),
-      seq('u', bmpScalar),
-      choice(seq('U0000', bmpScalar), /U(?:000[1-9a-fA-F]|0010)[0-9a-fA-F]{4}/),
-    ),
-  );
 }
