@@ -910,3 +910,56 @@ x := T { a: b }
               (identifier))
             (literal_element
               (identifier))))))))
+
+================================================================================
+Operators that end or continue a statement
+================================================================================
+
+package main
+
+func main() {
+  ch <- -1
+  ch <- <-in
+  ch <- (x)
+  x -= -y
+  for ; ; x++ {
+    y--
+  }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (package_clause
+    (package_identifier))
+  (function_declaration
+    (identifier)
+    (parameter_list)
+    (block
+      (statement_list
+        (send_statement
+          (identifier)
+          (unary_expression
+            (int_literal)))
+        (send_statement
+          (identifier)
+          (unary_expression
+            (identifier)))
+        (send_statement
+          (identifier)
+          (parenthesized_expression
+            (identifier)))
+        (assignment_statement
+          (expression_list
+            (identifier))
+          (expression_list
+            (unary_expression
+              (identifier))))
+        (for_statement
+          (for_clause
+            (inc_statement
+              (identifier)))
+          (block
+            (statement_list
+              (dec_statement
+                (identifier)))))))))

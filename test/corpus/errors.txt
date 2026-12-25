@@ -39,9 +39,10 @@ func b() {
               (identifier)
               (literal_value
                 (literal_element
-                  (call_expression
-                    (identifier)
-                    (argument_list))))))))))
+                  (invalid_expression
+                    (call_expression
+                      (identifier)
+                      (argument_list)))))))))))
   (function_declaration
     (identifier)
     (parameter_list)

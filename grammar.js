@@ -26,7 +26,8 @@ const assignmentOperators = multiplicativeOperators.concat(additiveOperators).ma
 
 const newline = /\n/;
 const newlineComment = /\/\*([^*\n]|\*+[^*/\n])*\**\n([^*]|\*+[^*/])*\*+\//;
-const terminator = $ => choice(newline, ';', alias(token(newlineComment), $.comment));
+const automaticTerminator = $ => choice(newline, alias(token(newlineComment), $.comment));
+const terminator = $ => choice(automaticTerminator($), ';');
 
 const intLiteral = /0[xX][0-9a-fA-F_]+|0[bBoO][0-9_]+|[0-9][0-9_]*/;
 const floatLiteral = choice(
@@ -537,8 +538,7 @@ module.exports = grammar({
     ),
 
     _header_initializer: $ => seq(
-      field('initializer', optional($._simple_statement)),
-      ';',
+      choice(seq(field('initializer', $._simple_statement), terminator($)), ';'),
     ),
 
     for_statement: $ => seq(
@@ -549,8 +549,7 @@ module.exports = grammar({
 
     for_clause: $ => seq(
       $._header_initializer,
-      field('condition', optional($._expression)),
-      ';',
+      choice(seq(field('condition', $._expression), terminator($)), ';'),
       field('update', optional($._simple_statement)),
     ),
 
@@ -630,7 +629,23 @@ module.exports = grammar({
       $.imaginary_literal,
       $.rune_literal,
       $.parenthesized_expression,
+      $.invalid_expression,
     ),
+
+    // No valid Go matches this rule. Go never reads a line break after an expression as white space, nor `x<-y` as a
+    // comparison, but a parser state skips or splits a token that it does not accept. Accepting these tokens after every
+    // expression removes that difference between contexts, so the generator merges their states and the Wasm shrinks by a
+    // fifth. The low precedence lets every other rule win.
+    invalid_expression: $ => prec(-2, seq(
+      $._expression,
+      choice(
+        automaticTerminator($),
+        '++',
+        '--',
+        '<-',
+        ...assignmentOperators.filter(operator => operator !== '='),
+      ),
+    )),
 
     parenthesized_expression: $ => seq(
       '(',
