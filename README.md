@@ -15,7 +15,7 @@ to its authors and contributors. This is not an official release of that project
 This fork extends upstream's version 0.25.0 grammar with method type parameters and generates the parser with the
 [WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. The parser carries that fork's ABI
 number (`0x57420016`), which upstream tree-sitter runtimes reject. Use version 56.0.0 or later of `willbooster-tree-sitter`
-or `@willbooster/web-tree-sitter`. Both runtimes are tested at version 58.0.3.
+or `@willbooster/web-tree-sitter`. Both runtimes are tested at version 58.0.4.
 
 ## Support Scope
 
@@ -76,7 +76,7 @@ In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-
 fuzzed with:
 
 ```sh
-cargo add willbooster-tree-sitter@58.0.3 --rename tree-sitter
+cargo add willbooster-tree-sitter@58.0.4 --rename tree-sitter
 cargo add willbooster-tree-sitter-go --rename tree-sitter-go
 ```
 
