@@ -15,7 +15,7 @@ to its authors and contributors. This is not an official release of that project
 This fork extends upstream's version 0.25.0 grammar with method type parameters and generates the parser with the
 [WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. The parser carries that fork's ABI
 number (`0x57420015`), which upstream tree-sitter runtimes reject. This package targets the WillBooster runtime
-(`willbooster-tree-sitter`, tested with 54.0.0) and supports `@willbooster/web-tree-sitter` in the range `^33.4.0 || ^36.0.3 || ^38.0.0 || ^52.0.2 || ^53.0.2 || ^54.0.0 || ^56.0.0`.
+(`willbooster-tree-sitter`, tested with 54.0.0) and supports `@willbooster/web-tree-sitter` in the range `^33.4.0 || ^36.0.3 || ^38.0.0 || ^52.0.2 || >=53.0.2`.
 
 ## Support Scope
 
@@ -30,7 +30,7 @@ recovery produces may change; such changes are released as new major versions.
 ## Usage
 
 The npm package ships `tree-sitter-go.wasm` for
-[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) in the range `^33.4.0 || ^36.0.3 || ^38.0.0 || ^52.0.2 || ^53.0.2 || ^54.0.0 || ^56.0.0`, which runs in Node.js, Bun, browsers, and Cloudflare Workers. In Node.js and Bun, load the grammar from its path:
+[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) in the range `^33.4.0 || ^36.0.3 || ^38.0.0 || ^52.0.2 || >=53.0.2`, which runs in Node.js, Bun, browsers, and Cloudflare Workers. In Node.js and Bun, load the grammar from its path:
 
 ```js
 import { fileURLToPath } from 'node:url';
