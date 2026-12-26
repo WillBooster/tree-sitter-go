@@ -86,10 +86,7 @@ module.exports = grammar({
   ],
 
   rules: {
-    source_file: $ => seq(
-      repeat(seq($._source_file_item, terminator($))),
-      optional($._source_file_item),
-    ),
+    source_file: $ => separatedList($._source_file_item, terminator($)),
 
     _source_file_item: $ => choice($._statement, $._top_level_declaration),
 
@@ -126,11 +123,7 @@ module.exports = grammar({
 
     import_spec_list: $ => seq(
       '(',
-      optional(seq(
-        $.import_spec,
-        repeat(seq(terminator($), $.import_spec)),
-        optional(terminator($)),
-      )),
+      separatedList($.import_spec, terminator($)),
       ')',
     ),
 
@@ -146,7 +139,7 @@ module.exports = grammar({
         $.const_spec,
         seq(
           '(',
-          optionalTrailingSep($.const_spec, terminator($)),
+          separatedList($.const_spec, terminator($)),
           ')',
         ),
       ),
@@ -172,7 +165,7 @@ module.exports = grammar({
 
     var_spec_list: $ => seq(
       '(',
-      optionalTrailingSep($.var_spec, terminator($)),
+      separatedList($.var_spec, terminator($)),
       ')',
     ),
 
@@ -210,16 +203,13 @@ module.exports = grammar({
     // each name, more than the parser can follow.
     parameter_list: $ => seq(
       '(',
-      optional(seq(
-        choice(
-          commaSep1(choice(
-            alias($._unnamed_parameter_declaration, $.parameter_declaration),
-            alias($._unnamed_variadic_parameter_declaration, $.variadic_parameter_declaration),
-          )),
-          commaSep1(choice($.parameter_declaration, $.variadic_parameter_declaration)),
-        ),
-        optional(','),
-      )),
+      choice(
+        separatedList(choice(
+          alias($._unnamed_parameter_declaration, $.parameter_declaration),
+          alias($._unnamed_variadic_parameter_declaration, $.variadic_parameter_declaration),
+        ), ','),
+        separatedList(choice($.parameter_declaration, $.variadic_parameter_declaration), ','),
+      ),
       ')',
     ),
 
@@ -252,7 +242,7 @@ module.exports = grammar({
         $.type_alias,
         seq(
           '(',
-          optionalTrailingSep(choice($.type_spec, $.type_alias), terminator($)),
+          separatedList(choice($.type_spec, $.type_alias), terminator($)),
           ')',
         ),
       ),
@@ -341,11 +331,7 @@ module.exports = grammar({
 
     field_declaration_list: $ => seq(
       '{',
-      optional(seq(
-        $.field_declaration,
-        repeat(seq(terminator($), $.field_declaration)),
-        optional(terminator($)),
-      )),
+      separatedList($.field_declaration, terminator($)),
       '}',
     ),
 
@@ -363,11 +349,7 @@ module.exports = grammar({
     interface_type: $ => seq(
       'interface',
       '{',
-      optional(seq(
-        $._interface_elem,
-        repeat(seq(terminator($), $._interface_elem)),
-        optional(terminator($)),
-      )),
+      separatedList($._interface_elem, terminator($)),
       '}',
     ),
 
@@ -679,10 +661,7 @@ module.exports = grammar({
 
     argument_list: $ => seq(
       '(',
-      optional(seq(
-        commaSep1(choice($._expression, $._type_operand, $.variadic_argument)),
-        optional(','),
-      )),
+      separatedList(choice($._expression, $._type_operand, $.variadic_argument), ','),
       ')',
     ),
 
@@ -741,10 +720,7 @@ module.exports = grammar({
 
     literal_value: $ => seq(
       '{',
-      optional(
-        seq(
-          commaSep(choice($.literal_element, $.keyed_element)),
-          optional(','))),
+      separatedList(choice($.literal_element, $.keyed_element), ','),
       '}',
     ),
 
@@ -883,51 +859,14 @@ function caseClause($, head, final) {
   return seq(...head, body);
 }
 
+function separatedList(rule, separator) {
+  return seq(repeat(seq(rule, separator)), optional(rule));
+}
 
-/**
- * Creates a rule to match one or more occurrences of `rule` separated by `sep`
- *
- * @param {RuleOrLiteral} rule
- *
- * @param {RuleOrLiteral} separator
- *
- * @returns {SeqRule}
- */
+function commaSep1(rule) {
+  return sep1(rule, ',');
+}
+
 function sep1(rule, separator) {
   return seq(rule, repeat(seq(separator, rule)));
 }
-
-/**
- * Creates a rule to match zero or more of the rules separated by {sep},
- * with an optional one at the end.
- *
- * @param {RuleOrLiteral} rule
- *
- * @param {RuleOrLiteral} separator
- */
-function optionalTrailingSep(rule, separator) {
-  return optional(seq(rule, repeat(seq(separator, rule)), optional(separator)));
-}
-
-/**
- * Creates a rule to match one or more of the rules separated by a comma
- *
- * @param {Rule} rule
- *
- * @returns {SeqRule}
- */
-function commaSep1(rule) {
-  return seq(rule, repeat(seq(',', rule)));
-}
-
-/**
- * Creates a rule to optionally match one or more of the rules separated by a comma
- *
- * @param {Rule} rule
- *
- * @returns {ChoiceRule}
- */
-function commaSep(rule) {
-  return optional(commaSep1(rule));
-}
-
