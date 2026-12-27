@@ -53,7 +53,7 @@ function expectLinearScaling(small: string, large: string, expectError: boolean)
   parseCpuTime(large, expectError);
   const samples = [];
   let passing = 0;
-  // Three paired samples below the limit settle the median of five, even across Wasm compilation tiers.
+  // Time each pair back to back because independent minima can mix Wasm compilation tiers.
   for (let run = 0; run < 5 && passing < 3; run++) {
     const smallTime = parseCpuTime(small, expectError);
     const largeTime = parseCpuTime(large, expectError);
