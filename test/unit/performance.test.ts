@@ -52,14 +52,16 @@ function expectLinearScaling(small: string, large: string, expectError: boolean)
   parseCpuTime(small, expectError);
   parseCpuTime(large, expectError);
   const samples = [];
-  for (let run = 0; run < 5; run++) {
+  let passing = 0;
+  // Three paired samples below the limit settle the median of five, even across Wasm compilation tiers.
+  for (let run = 0; run < 5 && passing < 3; run++) {
     const smallTime = parseCpuTime(small, expectError);
     const largeTime = parseCpuTime(large, expectError);
-    samples.push({ smallTime, largeTime, ratio: largeTime / smallTime });
+    const ratio = largeTime / smallTime;
+    samples.push({ smallTime, largeTime, ratio });
+    if (ratio < 18) passing++;
   }
-  // Pair samples from the same stage of Wasm tiering; independent minima can mix compilation tiers.
-  samples.sort((left, right) => left.ratio - right.ratio);
-  expect(samples[2]!.ratio, `parse CPU microseconds: ${JSON.stringify(samples)}`).toBeLessThan(18);
+  expect(passing, `parse CPU microseconds: ${JSON.stringify(samples)}`).toBe(3);
 }
 
 function parseCpuTime(source: string, expectError: boolean): number {

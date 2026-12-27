@@ -45,7 +45,11 @@ module.exports = grammar({
   ],
 
   inline: $ => [
+    $._source_file_item,
+    $._terminated_statement,
+    $._nonempty_statement,
     $._type,
+    $._non_receive_type,
     $._type_identifier,
     $._field_identifier,
     $._package_identifier,
