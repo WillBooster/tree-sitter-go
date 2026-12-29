@@ -5,8 +5,10 @@
  * @license MIT
  */
 
-/// <reference types="tree-sitter-cli/dsl" />
 // @ts-check
+
+const { alias, choice, field, grammar, optional, prec, repeat, repeat1, seq, token } =
+  /** @type {typeof globalThis & import('@willbooster/web-tree-sitter/dsl').DSL} */ (globalThis);
 
 const PREC = {
   primary: 7,
@@ -73,7 +75,6 @@ module.exports = grammar({
 
   reserved: {
     global: $ => [
-      // https://go.dev/ref/spec#Keywords
       'break', 'default', 'func', 'interface', 'select',
       'case', 'defer', 'go', 'map', 'struct',
       'chan', 'else', 'goto', 'package', 'switch',
@@ -208,13 +209,15 @@ module.exports = grammar({
     parameter_list: $ => seq(
       '(',
       choice(
-        separatedList(choice(
-          alias($._unnamed_parameter_declaration, $.parameter_declaration),
-          alias($._unnamed_variadic_parameter_declaration, $.variadic_parameter_declaration),
-        ), ','),
+        separatedList($._unnamed_parameter, ','),
         separatedList(choice($.parameter_declaration, $.variadic_parameter_declaration), ','),
       ),
       ')',
+    ),
+
+    _unnamed_parameter: $ => choice(
+      alias($._unnamed_parameter_declaration, $.parameter_declaration),
+      alias($._unnamed_variadic_parameter_declaration, $.variadic_parameter_declaration),
     ),
 
     parameter_declaration: $ => seq(
@@ -470,8 +473,6 @@ module.exports = grammar({
     ),
 
     short_var_declaration: $ => seq(
-      // TODO: this should really only allow identifier lists, but that causes
-      // conflicts between identifiers as expressions vs identifiers here.
       field('left', $.expression_list),
       ':=',
       field('right', $.expression_list),
@@ -658,16 +659,18 @@ module.exports = grammar({
       field('arguments', $.argument_list),
     )),
 
+    argument_list: $ => seq(
+      '(',
+      separatedList($._argument, ','),
+      ')',
+    ),
+
+    _argument: $ => choice($._expression, $._type_operand, $.variadic_argument),
+
     variadic_argument: $ => prec.right(seq(
       $._expression,
       '...',
     )),
-
-    argument_list: $ => seq(
-      '(',
-      separatedList(choice($._expression, $._type_operand, $.variadic_argument), ','),
-      ')',
-    ),
 
     selector_expression: $ => prec(PREC.primary, seq(
       field('operand', expressionOrTypeLiteral($)),
@@ -724,9 +727,11 @@ module.exports = grammar({
 
     literal_value: $ => seq(
       '{',
-      separatedList(choice($.literal_element, $.keyed_element), ','),
+      separatedList($._element, ','),
       '}',
     ),
+
+    _element: $ => choice($.literal_element, $.keyed_element),
 
     literal_element: $ => choice($._expression, $.literal_value),
 
@@ -816,8 +821,6 @@ module.exports = grammar({
 
     rune_literal: _ => /'(\\[^\n]|[^\\\n])[^'\n]*'/,
 
-
-    // http://stackoverflow.com/questions/13014947/regex-to-match-a-c-style-multiline-comment/36328890#36328890
     comment: _ => token(choice(
       seq('//', /.*/),
       seq(
