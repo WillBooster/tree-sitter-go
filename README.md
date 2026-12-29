@@ -14,8 +14,8 @@ to its authors and contributors. This is not an official release of that project
 
 This fork extends upstream's version 0.25.0 grammar with method type parameters and generates the parser with the
 [WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. The parser carries that fork's ABI
-number (`0x57420017`), which upstream tree-sitter runtimes reject. Use version 60.0.3 or later of `willbooster-tree-sitter`
-or `@willbooster/web-tree-sitter`. Both runtimes are tested at version 61.0.5.
+number (`0x57420018`), which upstream tree-sitter runtimes reject. Use version 62.0.3 or later of `willbooster-tree-sitter`
+or `@willbooster/web-tree-sitter`. Both runtimes are tested at version 62.0.6.
 
 ## Support Scope
 
@@ -30,7 +30,7 @@ recovery produces may change; such changes are released as new major versions.
 ## Usage
 
 The npm package ships `tree-sitter-go.wasm` for
-[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) in the range `>=60.0.3`, which runs in Node.js, Bun, browsers, and Cloudflare Workers. In Node.js and Bun, load the grammar from its path:
+[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) in the range `>=62.0.3`, which runs in Node.js, Bun, browsers, and Cloudflare Workers. In Node.js and Bun, load the grammar from its path:
 
 ```js
 import { fileURLToPath } from 'node:url';
@@ -76,7 +76,7 @@ In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-
 fuzzed with:
 
 ```sh
-cargo add willbooster-tree-sitter@61.0.5 --rename tree-sitter
+cargo add willbooster-tree-sitter@62.0.6 --rename tree-sitter
 cargo add willbooster-tree-sitter-go --rename tree-sitter-go
 ```
 
