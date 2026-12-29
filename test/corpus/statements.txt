@@ -147,62 +147,74 @@ func main() {
           (expression_list
             (identifier)
             (identifier))
+          (compound_assignment_operator)
           (expression_list
             (int_literal)
             (int_literal)))
         (assignment_statement
           (expression_list
             (identifier))
+          (compound_assignment_operator)
           (expression_list
             (int_literal)))
         (assignment_statement
           (expression_list
             (identifier))
+          (compound_assignment_operator)
           (expression_list
             (int_literal)))
         (assignment_statement
           (expression_list
             (identifier))
+          (compound_assignment_operator)
           (expression_list
             (int_literal)))
         (assignment_statement
           (expression_list
             (identifier))
+          (compound_assignment_operator)
           (expression_list
             (int_literal)))
         (assignment_statement
           (expression_list
             (identifier))
+          (compound_assignment_operator)
           (expression_list
             (int_literal)))
         (assignment_statement
           (expression_list
             (identifier))
+          (compound_assignment_operator)
           (expression_list
             (int_literal)))
         (assignment_statement
           (expression_list
             (identifier))
+          (compound_assignment_operator)
           (expression_list
             (int_literal)))
         (assignment_statement
           (expression_list
             (identifier))
+          (compound_assignment_operator)
           (expression_list
             (int_literal)))
         (assignment_statement
           (expression_list
             (identifier))
+          (compound_assignment_operator)
           (expression_list
             (int_literal)))
         (assignment_statement
           (expression_list
             (identifier))
+          (compound_assignment_operator)
           (expression_list
             (int_literal)))
         (assignment_statement
           (expression_list
             (identifier))
+          (compound_assignment_operator)
           (expression_list
             (int_literal)))))))
 
@@ -958,6 +970,7 @@ func main() {
         (assignment_statement
           (expression_list
             (identifier))
+          (compound_assignment_operator)
           (expression_list
             (unary_expression
               (identifier))))

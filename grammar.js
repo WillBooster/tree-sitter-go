@@ -24,7 +24,7 @@ const PREC = {
 const multiplicativeOperators = ['*', '/', '%', '<<', '>>', '&', '&^'];
 const additiveOperators = ['+', '-', '|', '^'];
 const comparativeOperators = ['==', '!=', '<', '<=', '>', '>='];
-const assignmentOperators = multiplicativeOperators.concat(additiveOperators).map(operator => operator + '=').concat('=');
+const compoundAssignmentOperators = multiplicativeOperators.concat(additiveOperators).map(operator => operator + '=');
 
 const newline = /\n/;
 const newlineComment = /\/\*([^*\n]|\*+[^*/\n])*\**\n([^*]|\*+[^*/])*\*+\//;
@@ -468,9 +468,11 @@ module.exports = grammar({
 
     assignment_statement: $ => seq(
       field('left', $.expression_list),
-      field('operator', choice(...assignmentOperators)),
+      field('operator', choice('=', $.compound_assignment_operator)),
       field('right', $.expression_list),
     ),
+
+    compound_assignment_operator: _ => token(choice(...compoundAssignmentOperators)),
 
     short_var_declaration: $ => seq(
       field('left', $.expression_list),
@@ -631,7 +633,7 @@ module.exports = grammar({
         '++',
         '--',
         seq('<-', $._expression),
-        ...assignmentOperators.filter(operator => operator !== '='),
+        $.compound_assignment_operator,
       ),
     )),
 
