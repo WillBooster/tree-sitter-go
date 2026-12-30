@@ -46,9 +46,6 @@ clone() {
 }
 
 cd "$(dirname "$0")/.."
-# The CLI caches compiled parsers by language name in a directory shared by every checkout and reuses one that is newer
-# than the sources, so this checkout's parser is compiled into a cache of its own.
-export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-lib
 
 # Each line ends with the SPDX identifier of the repository's license. Where patterns are given, they leave out tests,
 # testdata, vendored code, and generated code.
@@ -72,24 +69,35 @@ clone gh-cli https://github.com/cli/cli a2e5290fb623f189fd78b631d755e295a454ee42
   '/**/*.go' '!*_test.go' '!**/testdata/**' '!/.github/**' '!*.pb.go' '!*.twirp.go' '!*.mock.go' \
   '!*_mock.go' '!mock_*.go' '!/internal/gh/mock/**' # MIT
 
-files=$(mktemp)
-output=$(mktemp)
-failures=$(mktemp)
-trap 'rm -f "$files" "$output" "$failures"' EXIT
+mkdir -p .tmp
+work=$(mktemp -d .tmp/parse-examples.XXXXXX)
+trap 'rm -rf "$work"' EXIT
+output=$work/output
+failures=$work/failures
 
-find examples -type f -name '*.go' -print | LC_ALL=C sort > "$files"
+# --grammar-path would compile the parser in every process.
+script/tree-sitter build --output "$work/go.so" .
+workers=$(node -p 'Math.min(4, require("node:os").availableParallelism())')
+find examples -type f -name '*.go' -print | LC_ALL=C sort |
+  awk -v dir="$work" -v workers="$workers" '{ print > (dir "/paths-" NR % workers) }'
 
-# The CLI exits non-zero whenever a file fails, so the output decides success. `--time` makes it print
-# a line for each file, including files that exceed `--timeout` (30 s), which bounds a runaway parse. The largest
-# files, generated ones of a few megabytes, take about a second alone and several times as long beside the other tests.
-script/tree-sitter parse --grammar-path . -q -s --time --timeout 30000000 \
-  --paths "$files" > "$output" || true
-if ! grep -q '^Total parses' "$output"; then
-  cat "$output" >&2
-  exit 1
-fi
-grep '^Total parses' "$output"
-# A timeout depends on the machine, so it is no expected failure.
+# The CLI exits non-zero on known failures, so require its final summary for each batch.
+# --time also reports files that hit the 30 s timeout.
+batches=("$work"/paths-*)
+for paths in "${batches[@]}"; do
+  script/tree-sitter parse --lib-path "$work/go.so" -q -s --time --timeout 30000000 \
+    --paths "$paths" > "$paths.out" &
+done
+wait
+for paths in "${batches[@]}"; do
+  count=$(awk 'END { print NR }' "$paths")
+  if ! grep "^Total parses: $count;" "$paths.out"; then
+    echo "Expected $count parses from $paths" >&2
+    cat "$paths.out" >&2
+    exit 1
+  fi
+  cat "$paths.out" >> "$output"
+done
 if grep -q 'timed out' "$output"; then
   echo 'These files exceeded the parse timeout; known-failures.txt is left unchanged:' >&2
   awk '/timed out/{print $1}' "$output" >&2
