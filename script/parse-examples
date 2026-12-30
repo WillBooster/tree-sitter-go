@@ -76,7 +76,8 @@ output=$work/output
 failures=$work/failures
 
 # --grammar-path would compile the parser in every process.
-script/tree-sitter build --output "$work/go.so" .
+# The CLI keeps a lock per output path, so this build needs a temporary cache too.
+XDG_CACHE_HOME="$PWD/$work" script/tree-sitter build --output "$work/go.so" .
 workers=$(FORCE_COLOR=0 node -p 'Math.min(4, require("node:os").availableParallelism())')
 find examples -type f -name '*.go' -print | LC_ALL=C sort |
   awk -v dir="$work" -v workers="$workers" '{ print > (dir "/paths-" NR % workers) }'
