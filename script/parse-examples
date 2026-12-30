@@ -77,7 +77,7 @@ failures=$work/failures
 
 # --grammar-path would compile the parser in every process.
 script/tree-sitter build --output "$work/go.so" .
-workers=$(node -p 'Math.min(4, require("node:os").availableParallelism())')
+workers=$(FORCE_COLOR=0 node -p 'Math.min(4, require("node:os").availableParallelism())')
 find examples -type f -name '*.go' -print | LC_ALL=C sort |
   awk -v dir="$work" -v workers="$workers" '{ print > (dir "/paths-" NR % workers) }'
 
