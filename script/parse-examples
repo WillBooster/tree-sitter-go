@@ -75,8 +75,6 @@ trap 'rm -rf "$work"' EXIT
 output=$work/output
 failures=$work/failures
 
-# Without TREE_SITTER_LIBDIR the CLI deletes the legacy macOS cache on startup.
-export TREE_SITTER_LIBDIR="$PWD/$work"
 # --grammar-path would compile the parser in every process.
 # The CLI keeps a lock per output path, so this build needs a temporary cache too.
 XDG_CACHE_HOME="$PWD/$work" script/tree-sitter build --output "$work/go.so" .
